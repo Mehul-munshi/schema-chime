@@ -52,7 +52,9 @@ public class SchemaExtractorService {
             if (node.size() > 0) {
                 schema.set("elementSchema", buildSchemaNode(node.get(0)));
             } else {
-                schema.put("elementSchema", "UNKNOWN");
+                ObjectNode unknownElement = objectMapper.createObjectNode();
+                unknownElement.put("type", "UNKNOWN");
+                schema.set("elementSchema", unknownElement);
             }
             return schema;
         }

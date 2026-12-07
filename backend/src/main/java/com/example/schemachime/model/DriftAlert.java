@@ -8,12 +8,22 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
+
 @Entity
-@Table(name = "drift_alerts")
+@Table(
+        name = "drift_alerts",
+        indexes = {
+                @Index(name = "idx_drift_alerts_endpoint_detected_at", columnList = "endpoint_id, detected_at"),
+                @Index(name = "idx_drift_alerts_detected_at", columnList = "detected_at")
+        }
+)
 public class DriftAlert {
 
     @Id
@@ -22,6 +32,7 @@ public class DriftAlert {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "endpoint_id", nullable = false)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private MonitoredEndpoint endpoint;
 
     @Column(name = "detected_at", nullable = false)

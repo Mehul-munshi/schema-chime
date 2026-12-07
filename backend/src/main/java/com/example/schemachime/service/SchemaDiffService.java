@@ -38,6 +38,10 @@ public class SchemaDiffService {
         String baselineType = baseline.has("type") ? baseline.get("type").asText() : "UNKNOWN";
         String latestType = latest.has("type") ? latest.get("type").asText() : "UNKNOWN";
 
+        if ("UNKNOWN".equals(baselineType)) {
+            return;
+        }
+
         String fieldPath = path.isEmpty() ? "root" : path;
 
         if (!baselineType.equals(latestType)) {

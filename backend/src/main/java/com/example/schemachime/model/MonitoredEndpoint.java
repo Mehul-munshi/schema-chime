@@ -21,14 +21,13 @@ public class MonitoredEndpoint {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "TEXT")
     private String url;
 
     @Column(nullable = false)
     private String httpMethod;
 
-    @JdbcTypeCode(SqlTypes.JSON)
-    @Column(columnDefinition = "json")
+    @Column(columnDefinition = "TEXT")
     private String headersJson;
 
     @Column(columnDefinition = "TEXT")
@@ -46,8 +45,7 @@ public class MonitoredEndpoint {
     @Column(name = "baseline_schema_json", columnDefinition = "json")
     private String baselineSchemaJson;
 
-    @JdbcTypeCode(SqlTypes.JSON)
-    @Column(name = "latest_payload_json", columnDefinition = "json")
+    @Column(name = "latest_payload_json", columnDefinition = "TEXT")
     private String latestPayloadJson;
 
     @Column(name = "last_checked_at")

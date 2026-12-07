@@ -8,12 +8,21 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
+
 @Entity
-@Table(name = "check_history")
+@Table(
+        name = "check_history",
+        indexes = {
+                @Index(name = "idx_check_history_endpoint_checked_at", columnList = "endpoint_id, checked_at")
+        }
+)
 public class CheckHistory {
 
     @Id
@@ -22,6 +31,7 @@ public class CheckHistory {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "endpoint_id", nullable = false)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private MonitoredEndpoint endpoint;
 
     @Column(name = "checked_at", nullable = false)

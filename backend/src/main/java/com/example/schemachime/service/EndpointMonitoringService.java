@@ -1,13 +1,17 @@
 package com.example.schemachime.service;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Iterator;
 import java.util.List;
 
 import org.springframework.http.HttpMethod;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientResponseException;
 
 import com.example.schemachime.model.CheckHistory;
 import com.example.schemachime.model.DriftAlert;
@@ -45,16 +49,22 @@ public class EndpointMonitoringService {
         this.schemaDiffService = schemaDiffService;
         this.emailAlertService = emailAlertService;
         this.objectMapper = objectMapper;
-        this.restClient = RestClient.create();
+        SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
+        requestFactory.setConnectTimeout(Duration.ofSeconds(5));
+        requestFactory.setReadTimeout(Duration.ofSeconds(10));
+        this.restClient = RestClient.builder()
+                .requestFactory(requestFactory)
+                .build();
     }
+
     public void checkEndpointNow(Long endpointId) {
         MonitoredEndpoint endpoint = endpointRepository.findById(endpointId)
                 .orElseThrow(() -> new RuntimeException("Endpoint not found: " + endpointId));
 
         long startMs = System.currentTimeMillis();
-        Integer httpStatus;
-        Long latencyMs;
-        String responseBody;
+        int httpStatus = 0;
+        String responseBody = null;
+        boolean httpSuccess = false;
 
         try {
             var spec = restClient.method(HttpMethod.valueOf(endpoint.getHttpMethod()))
@@ -79,73 +89,83 @@ public class EndpointMonitoringService {
                 spec = spec.body(endpoint.getRequestBody());
             }
 
-            responseBody = spec.retrieve().body(String.class);
-            if (responseBody == null) {
-                responseBody = "";
-            }
-            httpStatus = 200;
+            ResponseEntity<String> response = spec.retrieve().toEntity(String.class);
+            httpStatus = response.getStatusCode().value();
+            responseBody = response.getBody() != null ? response.getBody() : "";
+            httpSuccess = response.getStatusCode().is2xxSuccessful();
+        } catch (RestClientResponseException e) {
+            httpStatus = e.getStatusCode().value();
         } catch (Exception e) {
-            responseBody = e.getMessage();
             httpStatus = 0;
         }
 
-        latencyMs = System.currentTimeMillis() - startMs;
+        long latencyMs = System.currentTimeMillis() - startMs;
 
         String extractedSchema = null;
-        try {
-            extractedSchema = schemaExtractorService.extractSchemaJson(responseBody);
-        } catch (Exception e) {
-            System.err.println("WARNING: Failed to extract schema for endpoint " + endpointId + ": " + e.getMessage());
+        if (httpSuccess && responseBody != null) {
+            try {
+                extractedSchema = schemaExtractorService.extractSchemaJson(responseBody);
+            } catch (Exception e) {
+                System.err.println("WARNING: Failed to extract schema for endpoint " + endpointId + ": " + e.getMessage());
+            }
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+        endpoint.setLastCheckedAt(now);
+
+        String schemaResult;
+        if (!httpSuccess || extractedSchema == null) {
+            schemaResult = "ERROR";
+        } else {
+            endpoint.setLatestPayloadJson(responseBody);
+
+            String baselineSchemaJson = endpoint.getBaselineSchemaJson();
+            if (baselineSchemaJson == null || baselineSchemaJson.isBlank()) {
+                endpoint.setBaselineSchemaJson(extractedSchema);
+                endpoint.setStatus("HEALTHY");
+                schemaResult = "HEALTHY";
+            } else {
+                List<String> drift = schemaDiffService.detectDrift(baselineSchemaJson, extractedSchema);
+                if (!drift.isEmpty()) {
+                    endpoint.setStatus("DRIFT_DETECTED");
+                    schemaResult = "DRIFT_DETECTED";
+
+                    if (!driftAlertRepository.existsByEndpointIdAndStatus(endpoint.getId(), "UNRESOLVED")) {
+                        boolean sent = emailAlertService.sendDriftAlert(endpoint, drift);
+
+                        DriftAlert alert = new DriftAlert();
+                        alert.setEndpoint(endpoint);
+                        alert.setDetectedAt(now);
+                        alert.setBreakingChangeSummary(String.join("; ", drift));
+                        alert.setEmailSentTo(endpoint.getAlertEmail());
+                        alert.setEmailSent(sent);
+                        alert.setStatus("UNRESOLVED");
+                        driftAlertRepository.save(alert);
+                    }
+                } else {
+                    endpoint.setStatus("HEALTHY");
+                    schemaResult = "HEALTHY";
+                }
+            }
         }
 
         CheckHistory history = new CheckHistory();
         history.setEndpoint(endpoint);
-        history.setCheckedAt(LocalDateTime.now());
+        history.setCheckedAt(now);
         history.setHttpStatus(httpStatus);
         history.setLatencyMs(latencyMs);
-        history.setSchemaResult("HEALTHY");
+        history.setSchemaResult(schemaResult);
         checkHistoryRepository.save(history);
-
-        endpoint.setLatestPayloadJson(responseBody);
-        endpoint.setLastCheckedAt(LocalDateTime.now());
-
-        String baselineSchemaJson = endpoint.getBaselineSchemaJson();
-        if (baselineSchemaJson == null || baselineSchemaJson.isBlank()) {
-            if (extractedSchema != null) {
-                endpoint.setBaselineSchemaJson(extractedSchema);
-                endpoint.setStatus("HEALTHY");
-            }
-        } else {
-            if (extractedSchema != null) {
-                List<String> drift = schemaDiffService.detectDrift(baselineSchemaJson, extractedSchema);
-                if (!drift.isEmpty()) {
-                    endpoint.setStatus("DRIFT_DETECTED");
-
-                    DriftAlert alert = new DriftAlert();
-                    alert.setEndpoint(endpoint);
-                    alert.setDetectedAt(LocalDateTime.now());
-                    alert.setBreakingChangeSummary(String.join("; ", drift));
-                    alert.setEmailSentTo(endpoint.getAlertEmail());
-                    alert.setEmailSent(false);
-                    alert.setStatus("UNRESOLVED");
-                    driftAlertRepository.save(alert);
-
-                    emailAlertService.sendDriftAlert(endpoint, drift);
-                } else {
-                    endpoint.setStatus("HEALTHY");
-                }
-            }
-        }
 
         endpointRepository.save(endpoint);
     }
 
     @Scheduled(fixedDelay = 15000)
     public void pollDueEndpoints() {
-        List<MonitoredEndpoint> endpoints = endpointRepository.findAll();
+        List<MonitoredEndpointRepository.EndpointPollTarget> endpoints = endpointRepository.findAllPollTargets();
         LocalDateTime now = LocalDateTime.now();
 
-        for (MonitoredEndpoint endpoint : endpoints) {
+        for (MonitoredEndpointRepository.EndpointPollTarget endpoint : endpoints) {
             boolean due = false;
             if (endpoint.getLastCheckedAt() == null) {
                 due = true;
@@ -157,7 +177,11 @@ public class EndpointMonitoringService {
             }
 
             if (due) {
-                checkEndpointNow(endpoint.getId());
+                try {
+                    checkEndpointNow(endpoint.getId());
+                } catch (Exception e) {
+                    System.err.println("WARNING: Scheduled check failed for endpoint " + endpoint.getId() + ": " + e.getMessage());
+                }
             }
         }
     }
