@@ -1,50 +1,171 @@
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import PropTypes from 'prop-types';
+import {
+  deleteEndpoint,
+  fetchAlerts,
+  fetchEndpoints,
+  resolveAlert,
+  triggerEndpointCheck,
+} from '../api';
 
-export const ENDPOINTS = [
-  { id: 1, method: 'GET', url: '/api/users', status: 'Healthy', interval: '30s', lastChecked: '2 minutes ago' },
-  { id: 2, method: 'POST', url: '/api/orders', status: 'Drift Detected', interval: '60s', lastChecked: '5 minutes ago' },
-  { id: 3, method: 'GET', url: '/api/products', status: 'Healthy', interval: '45s', lastChecked: '1 minute ago' },
-  { id: 4, method: 'PUT', url: '/api/inventory', status: 'Drift Detected', interval: '120s', lastChecked: '10 minutes ago' },
-];
+function formatDateTime(value) {
+  if (!value) return 'Never';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString();
+}
 
-export default function HomepageDashboard({ endpoints = ENDPOINTS }) {
+function formatInterval(seconds) {
+  if (!seconds) return '—';
+  if (seconds >= 3600 && seconds % 3600 === 0) return `${seconds / 3600}h`;
+  if (seconds >= 60 && seconds % 60 === 0) return `${seconds / 60}m`;
+  return `${seconds}s`;
+}
+
+export default function HomepageDashboard({ searchQuery = '' }) {
   const navigate = useNavigate();
+  const [endpoints, setEndpoints] = useState([]);
+  const [alerts, setAlerts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [actionError, setActionError] = useState('');
+  const [runningId, setRunningId] = useState(null);
+  const [deletingId, setDeletingId] = useState(null);
+  const [resolvingAlertId, setResolvingAlertId] = useState(null);
+
+  const loadDashboard = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const [endpointData, alertData] = await Promise.all([
+        fetchEndpoints(),
+        fetchAlerts(),
+      ]);
+      setEndpoints(Array.isArray(endpointData) ? endpointData : []);
+      setAlerts(Array.isArray(alertData) ? alertData : []);
+    } catch (err) {
+      setError(err.message || 'Failed to load dashboard data.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadDashboard();
+  }, [loadDashboard]);
+
+  const handleRunNow = async (endpointId) => {
+    setRunningId(endpointId);
+    setActionError('');
+    try {
+      await triggerEndpointCheck(endpointId);
+      await loadDashboard();
+    } catch (err) {
+      setActionError(err.message || 'Failed to run manual check.');
+    } finally {
+      setRunningId(null);
+    }
+  };
+
+  const handleDelete = async (endpointId) => {
+    setDeletingId(endpointId);
+    setActionError('');
+    try {
+      await deleteEndpoint(endpointId);
+      setEndpoints((prev) => prev.filter((ep) => ep.endpointId !== endpointId));
+      setAlerts((prev) => prev.filter((a) => a.endpointId !== endpointId));
+    } catch (err) {
+      setActionError(err.message || 'Failed to delete endpoint.');
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  const handleResolveAlert = async (alertId) => {
+    setResolvingAlertId(alertId);
+    setActionError('');
+    try {
+      const updated = await resolveAlert(alertId);
+      setAlerts((prev) => prev.map((a) => (a.id === alertId ? updated : a)));
+    } catch (err) {
+      setActionError(err.message || 'Failed to resolve alert.');
+    } finally {
+      setResolvingAlertId(null);
+    }
+  };
+
+  const query = searchQuery.trim().toLowerCase();
+  const filteredEndpoints = endpoints.filter(
+    (ep) =>
+      !query ||
+      ep.endpointUrl?.toLowerCase().includes(query) ||
+      ep.httpMethod?.toLowerCase().includes(query) ||
+      ep.status?.toLowerCase().includes(query)
+  );
+
+  const healthyCount = endpoints.filter((ep) => ep.status === 'HEALTHY').length;
+  const driftCount = endpoints.filter((ep) => ep.status === 'DRIFT_DETECTED').length;
+  const unresolvedAlerts = alerts.filter((a) => a.status === 'UNRESOLVED');
 
   return (
     <main className="ml-[10px] mr-[10px] pt-6 pb-10 space-y-6">
-      <div className="flex gap-4 items-stretch">
-        <div className="flex-1 bg-white border border-slate-200 rounded-lg shadow-sm p-4 flex flex-col justify-between">
+      {(error || actionError) && (
+        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm flex items-center justify-between gap-4">
+          <span>{error || actionError}</span>
+          {error && (
+            <button
+              onClick={loadDashboard}
+              className="px-3 py-1 rounded bg-red-100 hover:bg-red-200 text-red-800 text-xs font-medium transition shrink-0"
+            >
+              Retry
+            </button>
+          )}
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
+        <div className="bg-white border border-slate-200 rounded-lg shadow-sm p-4 flex flex-col justify-between">
           <h3 className="text-sm font-semibold text-slate-900">Monitored Endpoints</h3>
-          <p className="text-2xl font-bold text-indigo-600">{endpoints.length}</p>
+          <p className="text-2xl font-bold text-indigo-600">{loading ? '—' : endpoints.length}</p>
         </div>
-        <div className="flex-1 bg-white border border-slate-200 rounded-lg shadow-sm p-4 flex flex-col justify-between">
+        <div className="bg-white border border-slate-200 rounded-lg shadow-sm p-4 flex flex-col justify-between">
           <h3 className="text-sm font-semibold text-slate-900">Schema Healthy</h3>
-          <p className="text-2xl font-bold text-green-600">
-            {endpoints.filter((ep) => ep.status === 'Healthy').length}
-          </p>
+          <p className="text-2xl font-bold text-green-600">{loading ? '—' : healthyCount}</p>
         </div>
-        <div className="flex-1 bg-white border border-slate-200 rounded-lg shadow-sm p-4 flex flex-col justify-between">
+        <div className="bg-white border border-slate-200 rounded-lg shadow-sm p-4 flex flex-col justify-between">
           <h3 className="text-sm font-semibold text-slate-900">Drift Detected</h3>
-          <p className="text-2xl font-bold text-red-600">
-            {endpoints.filter((ep) => ep.status === 'Drift Detected').length}
-          </p>
+          <p className="text-2xl font-bold text-red-600">{loading ? '—' : driftCount}</p>
+        </div>
+        <div className="bg-white border border-slate-200 rounded-lg shadow-sm p-4 flex flex-col justify-between">
+          <h3 className="text-sm font-semibold text-slate-900">Unresolved Alerts</h3>
+          <p className="text-2xl font-bold text-amber-600">{loading ? '—' : unresolvedAlerts.length}</p>
         </div>
       </div>
 
       <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-200 bg-slate-50">
-          <h2 className="text-lg font-semibold text-slate-900 flex items-center gap-2">
-            Monitored Endpoints Table
-            <span className="ml-auto text-xs font-medium text-slate-500">
-              {endpoints.length} endpoint{endpoints.length !== 1 ? 's' : ''}
+        <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+          <h2 className="text-lg font-semibold text-slate-900">Monitored Endpoints Table</h2>
+          <div className="flex items-center gap-3">
+            <span className="text-xs font-medium text-slate-500">
+              {filteredEndpoints.length} endpoint{filteredEndpoints.length !== 1 ? 's' : ''}
             </span>
-          </h2>
+            <button
+              onClick={loadDashboard}
+              disabled={loading}
+              className="px-3 py-1 text-xs border border-slate-300 rounded hover:bg-slate-100 text-slate-700 disabled:opacity-50 transition"
+            >
+              {loading ? 'Refreshing...' : 'Refresh'}
+            </button>
+          </div>
         </div>
         <div className="overflow-x-auto p-4">
-          {endpoints.length === 0 ? (
-            <div className="p-8 text-center text-slate-500">
-              No endpoints found matching your search.
+          {loading ? (
+            <div className="p-8 text-center text-slate-500 text-sm">Loading monitored endpoints...</div>
+          ) : filteredEndpoints.length === 0 ? (
+            <div className="p-8 text-center text-slate-500 text-sm">
+              {endpoints.length === 0
+                ? 'No endpoints registered yet. Click "Add API Endpoint" to get started.'
+                : 'No endpoints found matching your search.'}
             </div>
           ) : (
             <table className="w-full text-left border-collapse text-sm">
@@ -59,31 +180,123 @@ export default function HomepageDashboard({ endpoints = ENDPOINTS }) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
-                {endpoints.map((ep) => (
-                  <tr key={ep.id} className="hover:bg-slate-50 transition">
-                    <td className="px-4 py-3 font-medium text-slate-900">{ep.method}</td>
-                    <td className="px-4 py-3 text-slate-700">{ep.url}</td>
-                    <td className="px-4 py-3">
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${ep.status === 'Healthy' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-                        {ep.status}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-slate-700">{ep.interval}</td>
-                    <td className="px-4 py-3 text-slate-700">{ep.lastChecked}</td>
-                    <td className="px-4 py-3 text-right">
-                      <div className="flex gap-2 justify-end">
-                        <button
-                          onClick={() => navigate(`/endpoints/${ep.id}`)}
-                          className="px-3 py-1.5 text-xs border border-slate-300 rounded hover:bg-slate-100 text-slate-700 transition"
+                {filteredEndpoints.map((ep) => {
+                  const isHealthy = ep.status === 'HEALTHY';
+                  const isRunning = runningId === ep.endpointId;
+                  const isDeleting = deletingId === ep.endpointId;
+                  return (
+                    <tr key={ep.endpointId} className="hover:bg-slate-50 transition">
+                      <td className="px-4 py-3 font-medium text-slate-900">{ep.httpMethod}</td>
+                      <td className="px-4 py-3 text-slate-700 break-all">{ep.endpointUrl}</td>
+                      <td className="px-4 py-3">
+                        <span
+                          className={`px-2 py-1 rounded-full text-xs font-medium ${
+                            isHealthy ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+                          }`}
                         >
-                          Inspect Diff
+                          {isHealthy ? 'Healthy' : 'Drift Detected'}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-slate-700">{formatInterval(ep.pollingIntervalSeconds)}</td>
+                      <td className="px-4 py-3 text-slate-700">{formatDateTime(ep.lastCheckedAt)}</td>
+                      <td className="px-4 py-3 text-right">
+                        <div className="flex gap-2 justify-end">
+                          <button
+                            onClick={() => navigate(`/endpoints/${ep.endpointId}`)}
+                            className="px-3 py-1.5 text-xs border border-slate-300 rounded hover:bg-slate-100 text-slate-700 transition"
+                          >
+                            Inspect Diff
+                          </button>
+                          <button
+                            onClick={() => handleRunNow(ep.endpointId)}
+                            disabled={isRunning || isDeleting}
+                            className="px-3 py-1.5 text-xs border border-slate-300 rounded hover:bg-slate-100 text-slate-700 disabled:opacity-50 transition"
+                          >
+                            {isRunning ? 'Running...' : 'Run Now'}
+                          </button>
+                          <button
+                            onClick={() => handleDelete(ep.endpointId)}
+                            disabled={isDeleting || isRunning}
+                            className="px-3 py-1.5 text-xs border border-slate-300 rounded hover:bg-red-50 text-red-600 hover:text-red-700 disabled:opacity-50 transition"
+                          >
+                            {isDeleting ? 'Deleting...' : 'Delete'}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
+        </div>
+      </div>
+      <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
+        <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+          <h2 className="text-lg font-semibold text-slate-900">Drift Alerts</h2>
+          <span className="text-xs font-medium text-slate-500">
+            {alerts.length} alert{alerts.length !== 1 ? 's' : ''}
+          </span>
+        </div>
+        <div className="overflow-x-auto p-4">
+          {loading ? (
+            <div className="p-6 text-center text-slate-500 text-sm">Loading alerts...</div>
+          ) : alerts.length === 0 ? (
+            <div className="p-6 text-center text-slate-500 text-sm">No drift alerts recorded.</div>
+          ) : (
+            <table className="w-full text-left border-collapse text-sm">
+              <thead className="bg-slate-50 border-b border-slate-200">
+                <tr>
+                  <th className="px-4 py-3 font-medium text-slate-600">Endpoint</th>
+                  <th className="px-4 py-3 font-medium text-slate-600">Breaking Changes</th>
+                  <th className="px-4 py-3 font-medium text-slate-600">Detected At</th>
+                  <th className="px-4 py-3 font-medium text-slate-600">Email</th>
+                  <th className="px-4 py-3 font-medium text-slate-600">Status</th>
+                  <th className="px-4 py-3 font-medium text-slate-600 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                {alerts.map((alert) => {
+                  const isResolved = alert.status === 'RESOLVED';
+                  const isResolving = resolvingAlertId === alert.id;
+                  return (
+                    <tr key={alert.id} className="hover:bg-slate-50 transition">
+                      <td className="px-4 py-3 font-medium text-slate-900 break-all">
+                        <button
+                          onClick={() => navigate(`/endpoints/${alert.endpointId}`)}
+                          className="text-indigo-600 hover:underline text-left"
+                        >
+                          {alert.endpointUrl}
                         </button>
-                        <button className="px-3 py-1.5 text-xs border border-slate-300 rounded hover:bg-slate-100 text-slate-700 transition">Run Now</button>
-                        <button className="px-3 py-1.5 text-xs border border-slate-300 rounded hover:bg-red-50 text-red-600 hover:text-red-700 transition">Delete</button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                      </td>
+                      <td className="px-4 py-3 text-slate-700">{alert.breakingChangeSummary}</td>
+                      <td className="px-4 py-3 text-slate-700 whitespace-nowrap">{formatDateTime(alert.detectedAt)}</td>
+                      <td className="px-4 py-3 text-slate-700">
+                        {alert.emailSent ? `Sent (${alert.emailSentTo})` : 'Not sent'}
+                      </td>
+                      <td className="px-4 py-3">
+                        <span
+                          className={`px-2 py-1 rounded-full text-xs font-medium ${
+                            isResolved ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+                          }`}
+                        >
+                          {alert.status}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        {!isResolved && (
+                          <button
+                            onClick={() => handleResolveAlert(alert.id)}
+                            disabled={isResolving}
+                            className="px-3 py-1.5 text-xs border border-slate-300 rounded hover:bg-slate-100 text-slate-700 disabled:opacity-50 transition"
+                          >
+                            {isResolving ? 'Resolving...' : 'Resolve'}
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           )}
@@ -94,18 +307,5 @@ export default function HomepageDashboard({ endpoints = ENDPOINTS }) {
 }
 
 HomepageDashboard.propTypes = {
-  endpoints: PropTypes.arrayOf(
-    PropTypes.shape({
-      id: PropTypes.number.isRequired,
-      method: PropTypes.string.isRequired,
-      url: PropTypes.string.isRequired,
-      status: PropTypes.oneOf(['Healthy', 'Drift Detected']).isRequired,
-      interval: PropTypes.string.isRequired,
-      lastChecked: PropTypes.string.isRequired,
-    })
-  ),
-};
-
-HomepageDashboard.defaultProps = {
-  endpoints: ENDPOINTS,
+  searchQuery: PropTypes.string,
 };

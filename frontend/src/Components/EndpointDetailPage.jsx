@@ -1,51 +1,149 @@
+import { useCallback, useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import {
+  acceptEndpointBaseline,
+  fetchAlerts,
+  fetchEndpointDetail,
+  triggerEndpointCheck,
+} from '../api';
 
-const BASELINE_SCHEMA = {
-  type: 'object',
-  required: ['orderId', 'currency', 'shippingAddress'],
-  properties: {
-    orderId: { type: 'STRING' },
-    currency: { type: 'STRING' },
-    amount: { type: 'NUMBER' },
-    shippingAddress: {
-      type: 'object',
-      required: ['zipCode'],
-      properties: {
-        zipCode: { type: 'STRING' },
-      },
-    },
-  },
-};
+function formatJson(raw) {
+  if (!raw) return 'No data available yet.';
+  try {
+    return JSON.stringify(JSON.parse(raw), null, 2);
+  } catch {
+    return raw;
+  }
+}
 
-const LATEST_PAYLOAD = {
-  orderId: 'ord_987654',
-  currency: null,
-  amount: 149.99,
-  shippingAddress: {
-    street: '456 Oak Avenue',
-    city: 'Shelbyville',
-    state: 'KY',
-  },
-};
-
-const CHECK_HISTORY = [
-  { timestamp: '2026-12-02 10:45:12', status: 200, latency: '142ms', result: 'Drift Detected' },
-  { timestamp: '2026-12-02 10:30:12', status: 200, latency: '98ms', result: 'Healthy' },
-  { timestamp: '2026-12-02 10:15:12', status: 200, latency: '112ms', result: 'Healthy' },
-];
+function formatDateTime(value) {
+  if (!value) return '—';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString();
+}
 
 export default function EndpointDetailPage() {
   const { id } = useParams();
+  const [detail, setDetail] = useState(null);
+  const [alerts, setAlerts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [actionError, setActionError] = useState('');
+  const [checking, setChecking] = useState(false);
+  const [accepting, setAccepting] = useState(false);
+
+  const loadDetail = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const [endpointData, allAlerts] = await Promise.all([
+        fetchEndpointDetail(id),
+        fetchAlerts(),
+      ]);
+      setDetail(endpointData);
+      const endpointAlerts = Array.isArray(allAlerts)
+        ? allAlerts.filter((a) => String(a.endpointId) === String(id) && a.status === 'UNRESOLVED')
+        : [];
+      setAlerts(endpointAlerts);
+    } catch (err) {
+      setError(err.message || 'Failed to load endpoint details.');
+    } finally {
+      setLoading(false);
+    }
+  }, [id]);
+
+  useEffect(() => {
+    loadDetail();
+  }, [loadDetail]);
+
+  const handleRunCheck = async () => {
+    setChecking(true);
+    setActionError('');
+    try {
+      const updated = await triggerEndpointCheck(id);
+      setDetail(updated);
+      const allAlerts = await fetchAlerts();
+      setAlerts(
+        Array.isArray(allAlerts)
+          ? allAlerts.filter((a) => String(a.endpointId) === String(id) && a.status === 'UNRESOLVED')
+          : []
+      );
+    } catch (err) {
+      setActionError(err.message || 'Failed to trigger manual check.');
+    } finally {
+      setChecking(false);
+    }
+  };
+
+  const handleAcceptBaseline = async () => {
+    setAccepting(true);
+    setActionError('');
+    try {
+      const updated = await acceptEndpointBaseline(id);
+      setDetail(updated);
+      setAlerts([]);
+    } catch (err) {
+      setActionError(err.message || 'Failed to accept new baseline.');
+    } finally {
+      setAccepting(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-slate-50 text-slate-900 p-8 text-center text-sm text-slate-500">
+        Loading endpoint details...
+      </div>
+    );
+  }
+
+  if (error || !detail) {
+    return (
+      <div className="min-h-screen bg-slate-50 text-slate-900 p-8 max-w-2xl mx-auto space-y-4">
+        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+          {error || 'Endpoint not found.'}
+        </div>
+        <div className="flex gap-3">
+          <button
+            onClick={loadDetail}
+            className="px-4 py-2 rounded-lg text-sm font-medium bg-indigo-600 text-white hover:bg-indigo-700 transition"
+          >
+            Retry
+          </button>
+          <Link to="/" className="px-4 py-2 rounded-lg text-sm font-medium border border-slate-300 text-slate-700 hover:bg-slate-100 transition">
+            ← Back to Dashboard
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const isHealthy = detail.status === 'HEALTHY';
+  const driftItems = alerts.flatMap((a) =>
+    (a.breakingChangeSummary || '')
+      .split('; ')
+      .map((s) => s.trim())
+      .filter(Boolean)
+  );
+  const history = Array.isArray(detail.recentHistory) ? detail.recentHistory : [];
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <div className="ml-[10px] mr-[10px] pt-6 pb-10 space-y-6">
+        {actionError && (
+          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+            {actionError}
+          </div>
+        )}
+
         {/* Endpoint header card */}
         <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
           <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
               <h1 className="text-lg font-semibold text-slate-900">Endpoint Detail</h1>
-              <p className="text-sm text-slate-500">Schema drift monitoring for endpoint <span className="font-medium">#{id}</span></p>
+              <p className="text-sm text-slate-500">
+                Schema drift monitoring for endpoint <span className="font-medium">#{detail.endpointId}</span>
+              </p>
             </div>
             <Link to="/" className="text-sm text-indigo-600 hover:text-indigo-700 underline hover:no-underline">
               ← Back to Dashboard
@@ -54,47 +152,70 @@ export default function EndpointDetailPage() {
           <div className="p-6 grid grid-cols-1 md:grid-cols-4 gap-4">
             <div className="bg-slate-50 rounded-lg p-3">
               <p className="text-xs text-slate-500 uppercase tracking-wider">Method</p>
-              <p className="font-medium text-slate-900">POST</p>
+              <p className="font-medium text-slate-900">{detail.httpMethod}</p>
             </div>
             <div className="bg-slate-50 rounded-lg p-3">
               <p className="text-xs text-slate-500 uppercase tracking-wider">URL</p>
-              <p className="font-medium text-slate-900 break-all">/api/orders</p>
+              <p className="font-medium text-slate-900 break-all">{detail.endpointUrl}</p>
             </div>
             <div className="bg-slate-50 rounded-lg p-3">
-              <p className="text-xs text-slate-500 uppercase tracking-wider">Endpoint ID</p>
-              <p className="font-medium text-slate-900">{id}</p>
+              <p className="text-xs text-slate-500 uppercase tracking-wider">Last Checked</p>
+              <p className="font-medium text-slate-900">{formatDateTime(detail.lastCheckedAt)}</p>
             </div>
-            <div className="bg-red-50 rounded-lg p-3 flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-red-500" aria-label="Drift detected" />
-              <span className="text-xs font-medium text-red-800 uppercase tracking-wide">Drift Detected</span>
+            <div className={`${isHealthy ? 'bg-green-50' : 'bg-red-50'} rounded-lg p-3 flex items-center gap-2`}>
+              <span
+                className={`w-2 h-2 rounded-full ${isHealthy ? 'bg-green-500' : 'bg-red-500'}`}
+                aria-label={detail.status}
+              />
+              <span className={`text-xs font-medium uppercase tracking-wide ${isHealthy ? 'text-green-800' : 'text-red-800'}`}>
+                {isHealthy ? 'Healthy' : 'Drift Detected'}
+              </span>
             </div>
           </div>
         </div>
 
-        <div className="flex justify-end">
-          <button className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm shadow-indigo-500/30 transition">
-            Accept New Baseline
+        <div className="flex justify-end gap-3">
+          <button
+            onClick={handleRunCheck}
+            disabled={checking || accepting}
+            className="px-4 py-2 rounded-lg text-sm font-medium border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-50 transition"
+          >
+            {checking ? 'Running Check...' : 'Run Check Now'}
+          </button>
+          <button
+            onClick={handleAcceptBaseline}
+            disabled={accepting || checking || !detail.latestPayloadJson}
+            className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 shadow-sm shadow-indigo-500/30 transition"
+          >
+            {accepting ? 'Accepting...' : 'Accept New Baseline'}
           </button>
         </div>
 
         {/* Drift Summary (What Broke) alert card */}
-        <div className="bg-white border border-red-100 rounded-lg shadow-sm overflow-hidden">
-          <div className="px-6 py-4 border-b border-red-100 bg-red-50 flex items-start gap-3">
-            <div className="w-6 h-6 rounded-full bg-red-100 flex items-center justify-center shrink-0">
-              <span className="text-[10px] font-bold text-red-700">!</span>
+        {(!isHealthy || driftItems.length > 0) && (
+          <div className="bg-white border border-red-100 rounded-lg shadow-sm overflow-hidden">
+            <div className="px-6 py-4 border-b border-red-100 bg-red-50 flex items-start gap-3">
+              <div className="w-6 h-6 rounded-full bg-red-100 flex items-center justify-center shrink-0">
+                <span className="text-[10px] font-bold text-red-700">!</span>
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold text-slate-900">Drift Summary</h3>
+                <p className="text-xs text-red-700 mt-1">What Broke — schema mismatches vs. accepted baseline</p>
+              </div>
             </div>
-            <div>
-              <h3 className="text-sm font-semibold text-slate-900">Drift Summary</h3>
-              <p className="text-xs text-red-700 mt-1">What Broke — schema mismatches vs. accepted baseline</p>
+            <div className="p-6 space-y-3">
+              {driftItems.length > 0 ? (
+                <ul className="list-disc list-inside space-y-2 text-sm text-slate-700">
+                  {driftItems.map((item, idx) => (
+                    <li key={idx}>{item}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-slate-600">Schema drift detected. Review the baseline vs. latest payload below.</p>
+              )}
             </div>
           </div>
-          <div className="p-6 space-y-3">
-            <ul className="list-disc list-inside space-y-2 text-sm text-slate-700">
-              <li>Field 'currency' changed type from STRING to NULL</li>
-              <li>Missing required field 'shippingAddress.zipCode'</li>
-            </ul>
-          </div>
-        </div>
+        )}
 
         {/* JSON comparison: Expected Baseline Schema vs Latest Response Payload */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -103,8 +224,8 @@ export default function EndpointDetailPage() {
               <h3 className="text-sm font-semibold text-slate-900">Expected Baseline Schema</h3>
               <span className="text-[10px] font-medium text-slate-400 uppercase tracking-wider">application/json</span>
             </div>
-            <pre className="p-6 overflow-auto font-mono text-xs text-slate-500 bg-slate-50">
-              {JSON.stringify(BASELINE_SCHEMA, null, 2)}
+            <pre className="p-6 overflow-auto font-mono text-xs text-slate-500 bg-slate-50 max-h-96">
+              {formatJson(detail.baselineSchemaJson)}
             </pre>
           </div>
           <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden flex flex-col">
@@ -112,42 +233,56 @@ export default function EndpointDetailPage() {
               <h3 className="text-sm font-semibold text-slate-900">Latest Response Payload</h3>
               <span className="text-[10px] font-medium text-slate-400 uppercase tracking-wider">application/json</span>
             </div>
-            <pre className="p-6 overflow-auto font-mono text-xs text-slate-500 bg-slate-50">
-              {JSON.stringify(LATEST_PAYLOAD, null, 2)}
+            <pre className="p-6 overflow-auto font-mono text-xs text-slate-500 bg-slate-50 max-h-96">
+              {formatJson(detail.latestPayloadJson)}
             </pre>
           </div>
         </div>
 
-        {/* Recent Check History table skeleton */}
+        {/* Recent Check History table */}
         <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
           <div className="px-6 py-4 border-b border-slate-200 bg-slate-50">
             <h3 className="text-sm font-semibold text-slate-900">Recent Check History</h3>
           </div>
           <div className="overflow-x-auto p-4">
-            <table className="w-full text-left border-collapse text-sm">
-              <thead className="bg-slate-50 border-b border-slate-200">
-                <tr>
-                  <th className="px-4 py-3 font-medium text-slate-600">Timestamp</th>
-                  <th className="px-4 py-3 font-medium text-slate-600 text-right">HTTP Status</th>
-                  <th className="px-4 py-3 font-medium text-slate-600 text-right">Latency</th>
-                  <th className="px-4 py-3 font-medium text-slate-600 text-right">Schema Result</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200">
-                {CHECK_HISTORY.map((check) => (
-                  <tr key={check.timestamp} className="hover:bg-slate-50 transition">
-                    <td className="px-4 py-3 text-slate-700">{check.timestamp}</td>
-                    <td className="px-4 py-3 text-slate-700 text-right">{check.status}</td>
-                    <td className="px-4 py-3 text-slate-700 text-right">{check.latency}</td>
-                    <td className="px-4 py-3 text-right">
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${check.result === 'Healthy' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-                        {check.result}
-                      </span>
-                    </td>
+            {history.length === 0 ? (
+              <div className="p-6 text-center text-slate-500 text-sm">No checks recorded yet.</div>
+            ) : (
+              <table className="w-full text-left border-collapse text-sm">
+                <thead className="bg-slate-50 border-b border-slate-200">
+                  <tr>
+                    <th className="px-4 py-3 font-medium text-slate-600">Timestamp</th>
+                    <th className="px-4 py-3 font-medium text-slate-600 text-right">HTTP Status</th>
+                    <th className="px-4 py-3 font-medium text-slate-600 text-right">Latency</th>
+                    <th className="px-4 py-3 font-medium text-slate-600 text-right">Schema Result</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-200">
+                  {history.map((check) => {
+                    const badgeClass =
+                      check.schemaResult === 'HEALTHY'
+                        ? 'bg-green-100 text-green-700'
+                        : check.schemaResult === 'ERROR'
+                          ? 'bg-amber-100 text-amber-700'
+                          : 'bg-red-100 text-red-700';
+                    return (
+                      <tr key={check.id} className="hover:bg-slate-50 transition">
+                        <td className="px-4 py-3 text-slate-700">{formatDateTime(check.checkedAt)}</td>
+                        <td className="px-4 py-3 text-slate-700 text-right">{check.httpStatus ?? '—'}</td>
+                        <td className="px-4 py-3 text-slate-700 text-right">
+                          {check.latencyMs != null ? `${check.latencyMs}ms` : '—'}
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <span className={`px-2 py-1 rounded-full text-xs font-medium ${badgeClass}`}>
+                            {check.schemaResult}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            )}
           </div>
         </div>
       </div>

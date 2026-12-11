@@ -1,13 +1,25 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { createEndpoint } from '../api';
+
+const INTERVAL_SECONDS = {
+  '30s': 30,
+  '1m': 60,
+  '5m': 300,
+  '15m': 900,
+  '1h': 3600,
+};
 
 export default function AddEndpointPage() {
+  const navigate = useNavigate();
   const [method, setMethod] = useState('GET');
   const [url, setUrl] = useState('');
   const [headers, setHeaders] = useState([{ key: '', value: '' }]);
   const [body, setBody] = useState('');
   const [interval, setInterval] = useState('30s');
   const [alertEmail, setAlertEmail] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
 
   const addHeader = () => {
     setHeaders([...headers, { key: '', value: '' }]);
@@ -17,17 +29,36 @@ export default function AddEndpointPage() {
     setHeaders(headers.filter((_, i) => i !== index));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const formState = {
-      method,
-      url,
-      headers: headers.filter((h) => h.key || h.value),
-      body,
-      interval,
-      alertEmail,
+    setError('');
+    setSubmitting(true);
+
+    const headerMap = {};
+    for (const h of headers) {
+      const k = h.key.trim();
+      if (k) {
+        headerMap[k] = h.value;
+      }
+    }
+
+    const payload = {
+      url: url.trim(),
+      httpMethod: method,
+      headersJson: Object.keys(headerMap).length > 0 ? JSON.stringify(headerMap) : null,
+      requestBody: body.trim() ? body : null,
+      pollingIntervalSeconds: INTERVAL_SECONDS[interval] ?? 30,
+      alertEmail: alertEmail.trim(),
     };
-    console.log('Save Endpoint form state:', formState);
+
+    try {
+      const created = await createEndpoint(payload);
+      navigate(created?.endpointId ? `/endpoints/${created.endpointId}` : '/');
+    } catch (err) {
+      setError(err.message || 'Failed to register endpoint.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -43,6 +74,11 @@ export default function AddEndpointPage() {
             </Link>
           </div>
           <div className="p-6">
+            {error && (
+              <div className="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+                {error}
+              </div>
+            )}
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
                 <div className="md:col-span-3">
@@ -55,7 +91,9 @@ export default function AddEndpointPage() {
                     <option value="GET">GET</option>
                     <option value="POST">POST</option>
                     <option value="PUT">PUT</option>
+                    <option value="PATCH">PATCH</option>
                     <option value="DELETE">DELETE</option>
+                    <option value="HEAD">HEAD</option>
                   </select>
                 </div>
                 <div className="md:col-span-9">
@@ -163,9 +201,10 @@ export default function AddEndpointPage() {
                 </Link>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm shadow-indigo-500/30 transition"
+                  disabled={submitting}
+                  className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 shadow-sm shadow-indigo-500/30 transition"
                 >
-                  Save Endpoint
+                  {submitting ? 'Saving...' : 'Save Endpoint'}
                 </button>
               </div>
             </form>
