@@ -35,6 +35,10 @@ public class DriftAlert {
     @OnDelete(action = OnDeleteAction.CASCADE)
     private MonitoredEndpoint endpoint;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private User user;
+
     @Column(name = "detected_at", nullable = false)
     private LocalDateTime detectedAt;
 
@@ -118,5 +122,13 @@ public class DriftAlert {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
     }
 }

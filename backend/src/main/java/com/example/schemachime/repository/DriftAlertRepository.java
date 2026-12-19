@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.example.schemachime.model.DriftAlert;
+import com.example.schemachime.model.User;
 
 public interface DriftAlertRepository extends JpaRepository<DriftAlert, Long> {
 
@@ -19,6 +20,10 @@ public interface DriftAlertRepository extends JpaRepository<DriftAlert, Long> {
     Optional<DriftAlert> findByIdWithEndpoint(Long id);
 
     List<DriftAlert> findByEndpointIdOrderByDetectedAtDesc(Long endpointId);
+
+    List<DriftAlert> findByUserOrderByDetectedAtDesc(User user);
+
+    List<DriftAlert> findByUserIdOrderByDetectedAtDesc(Long userId);
 
     boolean existsByEndpointIdAndStatus(Long endpointId, String status);
 

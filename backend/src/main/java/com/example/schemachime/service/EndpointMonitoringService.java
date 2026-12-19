@@ -9,6 +9,8 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
@@ -16,9 +18,11 @@ import org.springframework.web.client.RestClientResponseException;
 import com.example.schemachime.model.CheckHistory;
 import com.example.schemachime.model.DriftAlert;
 import com.example.schemachime.model.MonitoredEndpoint;
+import com.example.schemachime.model.User;
 import com.example.schemachime.repository.CheckHistoryRepository;
 import com.example.schemachime.repository.DriftAlertRepository;
 import com.example.schemachime.repository.MonitoredEndpointRepository;
+import com.example.schemachime.repository.UserRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -31,6 +35,7 @@ public class EndpointMonitoringService {
     private final SchemaExtractorService schemaExtractorService;
     private final SchemaDiffService schemaDiffService;
     private final EmailAlertService emailAlertService;
+    private final UserRepository userRepository;
     private final RestClient restClient;
     private final ObjectMapper objectMapper;
 
@@ -41,6 +46,7 @@ public class EndpointMonitoringService {
             SchemaExtractorService schemaExtractorService,
             SchemaDiffService schemaDiffService,
             EmailAlertService emailAlertService,
+            UserRepository userRepository,
             ObjectMapper objectMapper) {
         this.endpointRepository = endpointRepository;
         this.checkHistoryRepository = checkHistoryRepository;
@@ -48,6 +54,7 @@ public class EndpointMonitoringService {
         this.schemaExtractorService = schemaExtractorService;
         this.schemaDiffService = schemaDiffService;
         this.emailAlertService = emailAlertService;
+        this.userRepository = userRepository;
         this.objectMapper = objectMapper;
         SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
         requestFactory.setConnectTimeout(Duration.ofSeconds(5));
@@ -162,7 +169,17 @@ public class EndpointMonitoringService {
 
     @Scheduled(fixedDelay = 15000)
     public void pollDueEndpoints() {
-        List<MonitoredEndpointRepository.EndpointPollTarget> endpoints = endpointRepository.findAllPollTargets();
+        Object principal = SecurityContextHolder.getContext().getAuthentication();
+        if (principal == null || !(principal instanceof UserDetails)) {
+            return;
+        }
+        String email = ((UserDetails) principal).getUsername();
+        User user = userRepository.findByEmail(email);
+        if (user == null) {
+            return;
+        }
+
+        List<MonitoredEndpointRepository.EndpointPollTarget> endpoints = endpointRepository.findAllPollTargetsByUserId(user.getId());
         LocalDateTime now = LocalDateTime.now();
 
         for (MonitoredEndpointRepository.EndpointPollTarget endpoint : endpoints) {
