@@ -10,7 +10,7 @@ function App() {
 
   return (
     <BrowserRouter>
-      <div className="min-h-screen w-full mist-mesh">
+      <div className="min-h-screen w-full mist-mesh dark:bg-[#090D16]">
         <Navbar searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
         <Routes>
           <Route path="/" element={<HomepageDashboard searchQuery={searchQuery} />} />

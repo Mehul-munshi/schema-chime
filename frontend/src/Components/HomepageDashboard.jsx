@@ -139,46 +139,46 @@ export default function HomepageDashboard({ searchQuery = '' }) {
       )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
-        <div className="bg-gradient-to-br from-indigo-50/80 to-white border border-indigo-100 border-t-4 border-t-indigo-500 shadow-sm shadow-indigo-100/30 rounded-xl p-5 flex flex-col justify-between transition-all duration-150 hover:-translate-y-0.5 hover:shadow-indigo-200/40">
+        <div className="bg-gradient-to-br from-indigo-50/80 to-white dark:from-indigo-500/15 dark:to-[#111827] border border-indigo-100 dark:border-indigo-500/30 border-t-4 border-t-indigo-500 shadow-sm shadow-indigo-100/30 rounded-xl p-5 flex flex-col justify-between transition-all duration-150 hover:-translate-y-0.5 hover:shadow-indigo-200/40">
           <div className="flex items-end justify-between gap-3">
             <div>
               <h3 className="text-xs font-medium tracking-wider text-indigo-600 uppercase">Monitored Endpoints</h3>
-              <p className="text-3xl font-bold tracking-tight font-mono tabular-nums text-indigo-600">{loading ? '—' : endpoints.length}</p>
+              <p className="text-3xl font-bold tracking-tight font-mono tabular-nums text-indigo-600 dark:text-indigo-400">{loading ? '—' : endpoints.length}</p>
             </div>
             <div className="w-2 h-2 rounded-full bg-indigo-400 animate-pulse" />
           </div>
         </div>
-        <div className="bg-gradient-to-br from-emerald-50/80 to-white border border-emerald-100 border-t-4 border-t-emerald-500 shadow-sm shadow-emerald-100/30 rounded-xl p-5 flex flex-col justify-between transition-all duration-150 hover:-translate-y-0.5 hover:shadow-emerald-200/40">
+        <div className="bg-gradient-to-br from-emerald-50/80 to-white dark:from-emerald-500/15 dark:to-[#111827] border border-emerald-100 dark:border-emerald-500/30 border-t-4 border-t-emerald-500 shadow-sm shadow-emerald-100/30 rounded-xl p-5 flex flex-col justify-between transition-all duration-150 hover:-translate-y-0.5 hover:shadow-emerald-200/40">
           <div className="flex items-end justify-between gap-3">
             <div>
               <h3 className="text-xs font-medium tracking-wider text-emerald-600 uppercase">Schema Healthy</h3>
-              <p className="text-3xl font-bold tracking-tight font-mono tabular-nums text-emerald-600">{loading ? '—' : healthyCount}</p>
+              <p className="text-3xl font-bold tracking-tight font-mono tabular-nums text-emerald-600 dark:text-emerald-400">{loading ? '—' : healthyCount}</p>
             </div>
             <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
           </div>
         </div>
-        <div className="bg-gradient-to-br from-rose-50/80 to-white border border-rose-100 border-t-4 border-t-rose-500 shadow-sm shadow-rose-100/30 rounded-xl p-5 flex flex-col justify-between transition-all duration-150 hover:-translate-y-0.5 hover:shadow-rose-200/40">
+        <div className="bg-gradient-to-br from-rose-50/80 to-white dark:from-rose-500/15 dark:to-[#111827] border border-rose-100 dark:border-rose-500/30 border-t-4 border-t-rose-500 shadow-sm shadow-rose-100/30 rounded-xl p-5 flex flex-col justify-between transition-all duration-150 hover:-translate-y-0.5 hover:shadow-rose-200/40">
           <div className="flex items-end justify-between gap-3">
             <div>
               <h3 className="text-xs font-medium tracking-wider text-rose-600 uppercase">Drift Detected</h3>
-              <p className="text-3xl font-bold tracking-tight font-mono tabular-nums text-rose-600">{loading ? '—' : driftCount}</p>
+              <p className="text-3xl font-bold tracking-tight font-mono tabular-nums text-rose-600 dark:text-rose-400">{loading ? '—' : driftCount}</p>
             </div>
             <div className="w-2 h-2 rounded-full bg-rose-400 animate-pulse" />
           </div>
         </div>
-        <div className="bg-gradient-to-br from-amber-50/80 to-white border border-amber-100 border-t-4 border-t-amber-500 shadow-sm shadow-amber-100/30 rounded-xl p-5 flex flex-col justify-between transition-all duration-150 hover:-translate-y-0.5 hover:shadow-amber-200/40">
+        <div className="bg-gradient-to-br from-amber-50/80 to-white dark:from-amber-500/15 dark:to-[#111827] border border-amber-100 dark:border-amber-500/30 border-t-4 border-t-amber-500 shadow-sm shadow-amber-100/30 rounded-xl p-5 flex flex-col justify-between transition-all duration-150 hover:-translate-y-0.5 hover:shadow-amber-200/40">
           <div className="flex items-end justify-between gap-3">
             <div>
               <h3 className="text-xs font-medium tracking-wider text-amber-600 uppercase">Unresolved Alerts</h3>
-              <p className="text-3xl font-bold tracking-tight font-mono tabular-nums text-amber-600">{loading ? '—' : unresolvedAlerts.length}</p>
+              <p className="text-3xl font-bold tracking-tight font-mono tabular-nums text-amber-600 dark:text-amber-400">{loading ? '—' : unresolvedAlerts.length}</p>
             </div>
             <div className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
           </div>
         </div>
       </div>
 
-      <div className="bg-white border border-slate-200/80 shadow-sm shadow-slate-100/50 rounded-xl overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/80 flex items-center justify-between dark:border-white/10 dark:bg-[#111827]/50">
+      <div className="bg-white border border-slate-200/80 shadow-sm shadow-slate-100/50 rounded-xl overflow-hidden dark:bg-[#111827]/90 dark:border-white/10">
+        <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/80 flex items-center justify-between dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-100">
           <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100">Monitored Endpoints Table</h2>
           <div className="flex items-center gap-3">
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -206,7 +206,7 @@ export default function HomepageDashboard({ searchQuery = '' }) {
             </div>
           ) : (
             <table className="w-full text-left border-collapse text-sm">
-              <thead className="bg-slate-50 text-slate-500 border-b border-slate-100">
+              <thead className="bg-slate-50 text-slate-500 border-b border-slate-100 dark:bg-white/[0.02] dark:text-slate-400 dark:border-white/10">
                 <tr>
                   <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase text-slate-500">Method</th>
                   <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase text-slate-500">Endpoint URL</th>
@@ -273,8 +273,8 @@ export default function HomepageDashboard({ searchQuery = '' }) {
           )}
         </div>
       </div>
-      <div className="bg-white border border-slate-200/80 shadow-sm shadow-slate-100/50 rounded-xl overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/80 flex items-center justify-between dark:border-white/10 dark:bg-[#111827]/50">
+      <div className="bg-white border border-slate-200/80 shadow-sm shadow-slate-100/50 rounded-xl overflow-hidden dark:bg-[#111827]/90 dark:border-white/10">
+        <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/80 flex items-center justify-between dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-100">
           <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100">Drift Alerts</h2>
           <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
             {alerts.length} alert{alerts.length !== 1 ? 's' : ''}
@@ -287,7 +287,7 @@ export default function HomepageDashboard({ searchQuery = '' }) {
             <div className="p-6 text-center text-slate-500 text-sm dark:text-slate-400 bg-slate-50 rounded-xl border border-slate-100">No drift alerts recorded.</div>
           ) : (
             <table className="w-full text-left border-collapse text-sm">
-              <thead className="bg-slate-50 text-slate-500 border-b border-slate-100">
+              <thead className="bg-slate-50 text-slate-500 border-b border-slate-100 dark:bg-white/[0.02] dark:text-slate-400 dark:border-white/10">
                 <tr>
                   <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase text-slate-500">Endpoint</th>
                   <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase text-slate-500">Breaking Changes</th>
