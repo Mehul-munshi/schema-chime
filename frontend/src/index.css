@@ -58,6 +58,13 @@ body {
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+  width: 100%;
+  background-color: #F8FAFC;
+}
+
+.dark body {
+  background-color: #090D16;
 }
 
 .font-mono {

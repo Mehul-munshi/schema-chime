@@ -98,7 +98,7 @@ export default function EndpointDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 text-slate-900 p-8 text-center text-sm text-slate-500">
+      <div className="min-h-screen w-full bg-[#F8FAFC] dark:bg-[#090D16] text-slate-900 dark:text-slate-100 p-8 text-center text-sm text-slate-500">
         Loading endpoint details...
       </div>
     );
@@ -106,7 +106,7 @@ export default function EndpointDetailPage() {
 
   if (error || !detail) {
     return (
-      <div className="min-h-screen bg-slate-50 text-slate-900 p-8 max-w-2xl mx-auto space-y-4">
+      <div className="min-h-screen w-full bg-[#F8FAFC] dark:bg-[#090D16] text-slate-900 dark:text-slate-100 p-8 max-w-2xl mx-auto space-y-4">
         <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
           {error || 'Endpoint not found.'}
         </div>
@@ -136,7 +136,7 @@ export default function EndpointDetailPage() {
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#090D16] dark:bg-[radial-gradient(ellipse_at_top,_rgba(99,102,241,0.12),_transparent_60%)] text-slate-900 dark:text-slate-100">
-      <div className="max-w-[1600px] mx-auto px-6 lg:px-10 pt-6 pb-10 space-y-6">
+      <div className="w-full max-w-[1800px] mx-auto px-6 lg:px-8 pt-6 pb-10 space-y-6">
         {actionError && (
           <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm dark:bg-rose-900/20 dark:border-rose-500/30 dark:text-rose-400">
             {actionError}

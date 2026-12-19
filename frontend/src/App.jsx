@@ -10,12 +10,14 @@ function App() {
 
   return (
     <BrowserRouter>
-      <Navbar searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
-      <Routes>
-        <Route path="/" element={<HomepageDashboard searchQuery={searchQuery} />} />
-        <Route path="/endpoints/new" element={<AddEndpointPage />} />
-        <Route path="/endpoints/:id" element={<EndpointDetailPage />} />
-      </Routes>
+      <div className="min-h-screen w-full bg-[#F8FAFC] dark:bg-[#090D16]">
+        <Navbar searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
+        <Routes>
+          <Route path="/" element={<HomepageDashboard searchQuery={searchQuery} />} />
+          <Route path="/endpoints/new" element={<AddEndpointPage />} />
+          <Route path="/endpoints/:id" element={<EndpointDetailPage />} />
+        </Routes>
+      </div>
     </BrowserRouter>
   );
 }
