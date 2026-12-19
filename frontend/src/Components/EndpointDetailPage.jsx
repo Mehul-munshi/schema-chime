@@ -31,6 +31,13 @@ export default function EndpointDetailPage() {
   const [actionError, setActionError] = useState('');
   const [checking, setChecking] = useState(false);
   const [accepting, setAccepting] = useState(false);
+  const [copiedPanel, setCopiedPanel] = useState<'baseline' | 'latest' | null>(null);
+
+  const copyToClipboard = async (panel, text) => {
+    await navigator.clipboard.writeText(text);
+    setCopiedPanel(panel);
+    setTimeout(() => setCopiedPanel(null), 2000);
+  };
 
   const loadDetail = useCallback(async () => {
     setLoading(true);
@@ -184,7 +191,8 @@ export default function EndpointDetailPage() {
           </button>
           <button
             onClick={handleAcceptBaseline}
-            disabled={accepting || checking || !detail.latestPayloadJson}
+            disabled={accepting || checking || !detail.latestPayloadJson || isHealthy}
+            title={isHealthy ? 'Schema already matches baseline' : undefined}
             className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 shadow-sm shadow-indigo-500/30 transition dark:hover:bg-indigo-600/90"
           >
             {accepting ? 'Accepting...' : 'Accept New Baseline'}
@@ -219,21 +227,41 @@ export default function EndpointDetailPage() {
 
         {/* JSON comparison: Expected Baseline Schema vs Latest Response Payload */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden flex flex-col dark:bg-[#090D16] dark:border-white/10">
-            <div className="px-6 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between dark:border-white/10 dark:bg-[#111827]/50">
+          <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden flex flex-col dark:bg-[#0B1120] dark:border-white/10">
+            <div className="px-6 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between dark:border-white/10 dark:bg-[#0B1120]">
               <h3 className="text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">Expected Baseline Schema</h3>
-              <span className="text-[10px] font-medium text-slate-400 uppercase tracking-wider dark:text-slate-500">application/json</span>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => copyToClipboard('baseline', detail.baselineSchemaJson || '')}
+                  disabled={copiedPanel === 'baseline'}
+                  className="px-2 py-1 rounded text-[10px] font-medium border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 transition dark:border-white/10 dark:bg-[#111827] dark:text-slate-300 dark:hover:bg-white/[0.05]"
+                  title="Copy schema"
+                >
+                  {copiedPanel === 'baseline' ? 'Copied!' : 'Copy'}
+                </button>
+                <span className="text-[10px] font-medium text-slate-400 uppercase tracking-wider dark:text-slate-500">application/json</span>
+              </div>
             </div>
-            <pre className="p-6 overflow-auto font-mono tabular-nums text-xs text-slate-500 dark:text-slate-300 bg-[#090D16] max-h-96">
+            <pre className="p-6 overflow-auto font-mono tabular-nums text-xs text-slate-500 dark:text-slate-100 bg-[#0B1120] max-h-96 scrollbar-hide">
               {formatJson(detail.baselineSchemaJson)}
             </pre>
           </div>
-          <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden flex flex-col dark:bg-[#090D16] dark:border-white/10">
-            <div className="px-6 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between dark:border-white/10 dark:bg-[#111827]/50">
+          <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden flex flex-col dark:bg-[#0B1120] dark:border-white/10">
+            <div className="px-6 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between dark:border-white/10 dark:bg-[#0B1120]">
               <h3 className="text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">Latest Response Payload</h3>
-              <span className="text-[10px] font-medium text-slate-400 uppercase tracking-wider dark:text-slate-500">application/json</span>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => copyToClipboard('latest', detail.latestPayloadJson || '')}
+                  disabled={copiedPanel === 'latest'}
+                  className="px-2 py-1 rounded text-[10px] font-medium border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 transition dark:border-white/10 dark:bg-[#111827] dark:text-slate-300 dark:hover:bg-white/[0.05]"
+                  title="Copy payload"
+                >
+                  {copiedPanel === 'latest' ? 'Copied!' : 'Copy'}
+                </button>
+                <span className="text-[10px] font-medium text-slate-400 uppercase tracking-wider dark:text-slate-500">application/json</span>
+              </div>
             </div>
-            <pre className="p-6 overflow-auto font-mono tabular-nums text-xs text-slate-500 dark:text-slate-300 bg-[#090D16] max-h-96">
+            <pre className="p-6 overflow-auto font-mono tabular-nums text-xs text-slate-500 dark:text-slate-100 bg-[#0B1120] max-h-96 scrollbar-hide">
               {formatJson(detail.latestPayloadJson)}
             </pre>
           </div>

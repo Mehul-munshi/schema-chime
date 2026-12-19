@@ -103,6 +103,21 @@ export default function HomepageDashboard({ searchQuery = '' }) {
       ep.status?.toLowerCase().includes(query)
   );
 
+  const methodBadgeClass = (method) => {
+    switch (method) {
+      case 'GET':
+        return 'bg-emerald-50 text-emerald-700 border border-emerald-100 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-500/30';
+      case 'POST':
+        return 'bg-sky-50 text-sky-700 border border-sky-100 dark:bg-sky-900/20 dark:text-sky-400 dark:border-sky-500/30';
+      case 'PUT':
+        return 'bg-amber-50 text-amber-700 border border-amber-100 dark:bg-amber-900/20 dark:text-amber-400 dark:border-amber-500/30';
+      case 'DELETE':
+        return 'bg-rose-50 text-rose-700 border border-rose-100 dark:bg-rose-900/20 dark:text-rose-400 dark:border-rose-500/30';
+      default:
+        return 'bg-slate-50 text-slate-700 border border-slate-100 dark:bg-slate-800/50 dark:text-slate-300 dark:border-white/10';
+    }
+  };
+
   const healthyCount = endpoints.filter((ep) => ep.status === 'HEALTHY').length;
   const driftCount = endpoints.filter((ep) => ep.status === 'DRIFT_DETECTED').length;
   const unresolvedAlerts = alerts.filter((a) => a.status === 'UNRESOLVED');
@@ -124,19 +139,19 @@ export default function HomepageDashboard({ searchQuery = '' }) {
       )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
-        <div className="bg-white border border-slate-200 rounded-lg shadow-sm p-4 flex flex-col justify-between dark:bg-[#111827] dark:border-white/10">
+        <div className="border-t-2 border-indigo-500 bg-white border border-slate-200 rounded-lg shadow-sm p-4 flex flex-col justify-between dark:bg-[#111827] dark:border-white/10 dark:border-indigo-500/30 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md">
           <h3 className="text-xs font-medium tracking-wider text-slate-500 dark:text-slate-400 uppercase">Monitored Endpoints</h3>
           <p className="text-2xl font-bold tracking-tight font-mono tabular-nums text-indigo-600 dark:text-indigo-400">{loading ? '—' : endpoints.length}</p>
         </div>
-        <div className="bg-white border border-slate-200 rounded-lg shadow-sm p-4 flex flex-col justify-between dark:bg-[#111827] dark:border-white/10">
+        <div className="border-t-2 border-emerald-500 bg-white border border-slate-200 rounded-lg shadow-sm p-4 flex flex-col justify-between dark:bg-[#111827] dark:border-white/10 dark:border-emerald-500/30 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md">
           <h3 className="text-xs font-medium tracking-wider text-slate-500 dark:text-slate-400 uppercase">Schema Healthy</h3>
           <p className="text-2xl font-bold tracking-tight font-mono tabular-nums text-green-600 dark:text-green-400">{loading ? '—' : healthyCount}</p>
         </div>
-        <div className="bg-white border border-slate-200 rounded-lg shadow-sm p-4 flex flex-col justify-between dark:bg-[#111827] dark:border-white/10">
+        <div className="border-t-2 border-rose-500 bg-white border border-slate-200 rounded-lg shadow-sm p-4 flex flex-col justify-between dark:bg-[#111827] dark:border-white/10 dark:border-rose-500/30 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md">
           <h3 className="text-xs font-medium tracking-wider text-slate-500 dark:text-slate-400 uppercase">Drift Detected</h3>
           <p className="text-2xl font-bold tracking-tight font-mono tabular-nums text-red-600 dark:text-red-400">{loading ? '—' : driftCount}</p>
         </div>
-        <div className="bg-white border border-slate-200 rounded-lg shadow-sm p-4 flex flex-col justify-between dark:bg-[#111827] dark:border-white/10">
+        <div className="border-t-2 border-amber-500 bg-white border border-slate-200 rounded-lg shadow-sm p-4 flex flex-col justify-between dark:bg-[#111827] dark:border-white/10 dark:border-amber-500/30 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md">
           <h3 className="text-xs font-medium tracking-wider text-slate-500 dark:text-slate-400 uppercase">Unresolved Alerts</h3>
           <p className="text-2xl font-bold tracking-tight font-mono tabular-nums text-amber-600 dark:text-amber-400">{loading ? '—' : unresolvedAlerts.length}</p>
         </div>
@@ -186,14 +201,19 @@ export default function HomepageDashboard({ searchQuery = '' }) {
                   const isDeleting = deletingId === ep.endpointId;
                   return (
                     <tr key={ep.endpointId} className="hover:bg-slate-50 transition dark:hover:bg-white/[0.03]">
-                      <td className="px-4 py-3 font-medium font-mono tabular-nums text-slate-900 dark:text-slate-100">{ep.httpMethod}</td>
+                      <td className="px-4 py-3">
+                        <span
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold font-mono tabular-nums uppercase ${methodBadgeClass(ep.httpMethod)}`}
+                        >
+                          {ep.httpMethod}
+                        </span>
+                      </td>
                       <td className="px-4 py-3 font-mono tabular-nums text-slate-700 dark:text-slate-300 break-all">{ep.endpointUrl}</td>
                       <td className="px-4 py-3">
                         <span
-                          className={`px-2 py-1 rounded-full text-xs font-medium ${
-                            isHealthy ? 'bg-green-100 text-green-700 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-emerald-500/30 border-emerald-100' : 'bg-red-100 text-red-700 dark:bg-rose-500/15 dark:text-rose-400 dark:border-rose-500/30 border-rose-100'
-                          } border`}
+                          className={`relative pl-3 pr-2 py-1 rounded-full text-xs font-medium border ${isHealthy ? 'bg-green-100 text-green-700 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-emerald-500/30 border-emerald-100' : 'bg-red-100 text-red-700 dark:bg-rose-500/15 dark:text-rose-400 dark:border-rose-500/30 border-rose-100'}`}
                         >
+                          <span className="absolute left-2 top-1/2 -translate-y-1/2 w-1 h-1 rounded-full animate-pulse bg-emerald-500 dark:bg-emerald-400" aria-hidden="true" />
                           {isHealthy ? 'Healthy' : 'Drift Detected'}
                         </span>
                       </td>
