@@ -33,10 +33,13 @@
   --muted-text: #94a3b8;
 }
 
-/* Mist blue gradient mesh for light mode canvas */
-.mist-mesh {
+/* Mist blue gradient mesh for light mode canvas — scoped to light mode only */
+.mist-mesh:not(.dark) {
   background: #F1F5F9;
   background-image: radial-gradient(circle at 50% 0%, rgba(148, 163, 184, 0.15), transparent 50%);
+}
+.dark .mist-mesh {
+  background: #090D16;
 }
 
 /* Gradient text for brand mark */
