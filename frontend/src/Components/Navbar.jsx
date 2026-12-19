@@ -18,7 +18,7 @@ export default function Navbar({ searchQuery, setSearchQuery }) {
 
   return (
     <header className="w-full sticky top-0 z-30 flex items-center justify-between px-6 py-4 bg-white/80 dark:bg-[#0B0F17]/80 border-b border-slate-200/80 dark:border-white/10 backdrop-blur-md">
-      <div className="max-w-7xl mx-auto px-6 lg:px-8">
+      <div className="max-w-[1600px] mx-auto px-6 lg:px-10 w-full flex items-center justify-between">
         <div className="flex items-center gap-2">
         <span className="font-sans text-[27px] font-bold tracking-tight text-slate-900 dark:text-slate-100">Schema</span>
         <span className="font-sans text-[27px] font-bold tracking-tight text-indigo-600 dark:text-indigo-400">Chime</span>
