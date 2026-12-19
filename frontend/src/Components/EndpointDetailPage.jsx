@@ -151,16 +151,16 @@ export default function EndpointDetailPage() {
           </div>
           <div className="p-6 grid grid-cols-1 md:grid-cols-4 gap-4">
             <div className="bg-slate-50 rounded-lg p-3 dark:bg-[#0F172A]">
-              <p className="text-xs text-slate-500 uppercase tracking-wider dark:text-slate-400">Method</p>
-              <p className="font-medium text-slate-900 dark:text-slate-100">{detail.httpMethod}</p>
+              <p className="text-xs font-medium tracking-wider text-slate-500 dark:text-slate-400 uppercase">Method</p>
+              <p className="font-mono tabular-nums text-slate-900 dark:text-slate-100">{detail.httpMethod}</p>
             </div>
             <div className="bg-slate-50 rounded-lg p-3 dark:bg-[#0F172A]">
-              <p className="text-xs text-slate-500 uppercase tracking-wider dark:text-slate-400">URL</p>
-              <p className="font-medium text-slate-900 dark:text-slate-100 break-all">{detail.endpointUrl}</p>
+              <p className="text-xs font-medium tracking-wider text-slate-500 dark:text-slate-400 uppercase">URL</p>
+              <p className="font-mono tabular-nums text-slate-900 dark:text-slate-100 break-all">{detail.endpointUrl}</p>
             </div>
             <div className="bg-slate-50 rounded-lg p-3 dark:bg-[#0F172A]">
-              <p className="text-xs text-slate-500 uppercase tracking-wider dark:text-slate-400">Last Checked</p>
-              <p className="font-medium text-slate-900 dark:text-slate-100">{formatDateTime(detail.lastCheckedAt)}</p>
+              <p className="text-xs font-medium tracking-wider text-slate-500 dark:text-slate-400 uppercase">Last Checked</p>
+              <p className="font-mono tabular-nums text-slate-900 dark:text-slate-100">{formatDateTime(detail.lastCheckedAt)}</p>
             </div>
             <div className={`${isHealthy ? 'bg-green-50 dark:bg-emerald-900/20' : 'bg-red-50 dark:bg-rose-900/20'} rounded-lg p-3 flex items-center gap-2`}>
               <span
@@ -199,7 +199,7 @@ export default function EndpointDetailPage() {
                 <span className="text-[10px] font-bold text-red-700 dark:text-rose-400">!</span>
               </div>
               <div>
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Drift Summary</h3>
+                <h3 className="text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">Drift Summary</h3>
                 <p className="text-xs text-red-700 dark:text-rose-400 mt-1">What Broke — schema mismatches vs. accepted baseline</p>
               </div>
             </div>
@@ -221,19 +221,19 @@ export default function EndpointDetailPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden flex flex-col dark:bg-[#090D16] dark:border-white/10">
             <div className="px-6 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between dark:border-white/10 dark:bg-[#111827]/50">
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Expected Baseline Schema</h3>
+              <h3 className="text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">Expected Baseline Schema</h3>
               <span className="text-[10px] font-medium text-slate-400 uppercase tracking-wider dark:text-slate-500">application/json</span>
             </div>
-            <pre className="p-6 overflow-auto font-mono text-xs text-slate-500 dark:text-slate-300 bg-[#090D16] max-h-96">
+            <pre className="p-6 overflow-auto font-mono tabular-nums text-xs text-slate-500 dark:text-slate-300 bg-[#090D16] max-h-96">
               {formatJson(detail.baselineSchemaJson)}
             </pre>
           </div>
           <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden flex flex-col dark:bg-[#090D16] dark:border-white/10">
             <div className="px-6 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between dark:border-white/10 dark:bg-[#111827]/50">
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Latest Response Payload</h3>
+              <h3 className="text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">Latest Response Payload</h3>
               <span className="text-[10px] font-medium text-slate-400 uppercase tracking-wider dark:text-slate-500">application/json</span>
             </div>
-            <pre className="p-6 overflow-auto font-mono text-xs text-slate-500 dark:text-slate-300 bg-[#090D16] max-h-96">
+            <pre className="p-6 overflow-auto font-mono tabular-nums text-xs text-slate-500 dark:text-slate-300 bg-[#090D16] max-h-96">
               {formatJson(detail.latestPayloadJson)}
             </pre>
           </div>
@@ -242,7 +242,7 @@ export default function EndpointDetailPage() {
         {/* Recent Check History table */}
         <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden dark:bg-[#111827] dark:border-white/10">
           <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-[#111827]/50">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Recent Check History</h3>
+            <h3 className="text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">Recent Check History</h3>
           </div>
           <div className="overflow-x-auto p-4">
             {history.length === 0 ? (
@@ -251,10 +251,10 @@ export default function EndpointDetailPage() {
               <table className="w-full text-left border-collapse text-sm">
                 <thead className="bg-slate-50 border-b border-slate-200 dark:bg-[#111827]/50 dark:border-white/10">
                   <tr>
-                    <th className="px-4 py-3 font-medium text-slate-600 dark:text-slate-400">Timestamp</th>
-                    <th className="px-4 py-3 font-medium text-slate-600 dark:text-slate-400 text-right">HTTP Status</th>
-                    <th className="px-4 py-3 font-medium text-slate-600 dark:text-slate-400 text-right">Latency</th>
-                    <th className="px-4 py-3 font-medium text-slate-600 dark:text-slate-400 text-right">Schema Result</th>
+                    <th className="px-4 py-3 text-xs font-medium tracking-wider text-slate-600 dark:text-slate-400 uppercase">Timestamp</th>
+                    <th className="px-4 py-3 text-xs font-medium tracking-wider text-slate-600 dark:text-slate-400 text-right uppercase">HTTP Status</th>
+                    <th className="px-4 py-3 text-xs font-medium tracking-wider text-slate-600 dark:text-slate-400 text-right uppercase">Latency</th>
+                    <th className="px-4 py-3 text-xs font-medium tracking-wider text-slate-600 dark:text-slate-400 text-right uppercase">Schema Result</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 dark:divide-white/10">
@@ -267,9 +267,9 @@ export default function EndpointDetailPage() {
                           : 'bg-red-100 text-red-700 dark:bg-rose-500/15 dark:text-rose-400 dark:border-rose-500/30 border-rose-100';
                     return (
                       <tr key={check.id} className="hover:bg-slate-50 transition dark:hover:bg-white/[0.03]">
-                        <td className="px-4 py-3 text-slate-700 dark:text-slate-300">{formatDateTime(check.checkedAt)}</td>
-                        <td className="px-4 py-3 text-slate-700 dark:text-slate-300 text-right">{check.httpStatus ?? '—'}</td>
-                        <td className="px-4 py-3 text-slate-700 dark:text-slate-300 text-right">
+                        <td className="px-4 py-3 font-mono tabular-nums text-slate-700 dark:text-slate-300">{formatDateTime(check.checkedAt)}</td>
+                        <td className="px-4 py-3 font-mono tabular-nums text-slate-700 dark:text-slate-300 text-right">{check.httpStatus ?? '—'}</td>
+                        <td className="px-4 py-3 font-mono tabular-nums text-slate-700 dark:text-slate-300 text-right">
                           {check.latencyMs != null ? `${check.latencyMs}ms` : '—'}
                         </td>
                         <td className="px-4 py-3 text-right">

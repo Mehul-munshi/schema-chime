@@ -82,7 +82,7 @@ export default function AddEndpointPage() {
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
                 <div className="md:col-span-3">
-                  <label className="block text-sm font-medium text-slate-700 mb-1 dark:text-slate-300">HTTP Method</label>
+                  <label className="block text-xs font-medium tracking-wider text-slate-600 mb-1 dark:text-slate-400 uppercase">HTTP Method</label>
                   <select
                     value={method}
                     onChange={(e) => setMethod(e.target.value)}
@@ -97,13 +97,13 @@ export default function AddEndpointPage() {
                   </select>
                 </div>
                 <div className="md:col-span-9">
-                  <label className="block text-sm font-medium text-slate-700 mb-1 dark:text-slate-300">Endpoint URL</label>
+                  <label className="block text-xs font-medium tracking-wider text-slate-600 mb-1 dark:text-slate-400 uppercase">Endpoint URL</label>
                   <input
                     type="text"
                     value={url}
                     onChange={(e) => setUrl(e.target.value)}
                     placeholder="https://api.example.com/v1/users"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-transparent transition dark:border-white/10 dark:bg-[#0F172A] dark:text-slate-100 dark:placeholder-slate-500 dark:focus:ring-indigo-500/30"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-transparent transition dark:border-white/10 dark:bg-[#0F172A] dark:text-slate-100 dark:placeholder-slate-500 dark:focus:ring-indigo-500/30"
                   />
                 </div>
               </div>
@@ -130,7 +130,7 @@ export default function AddEndpointPage() {
                           setHeaders(next);
                         }}
                         placeholder="Key"
-                        className="flex-1 px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-transparent transition dark:border-white/10 dark:bg-[#0F172A] dark:text-slate-100 dark:placeholder-slate-500 dark:focus:ring-indigo-500/30"
+                        className="flex-1 px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-transparent transition dark:border-white/10 dark:bg-[#0F172A] dark:text-slate-100 dark:placeholder-slate-500 dark:focus:ring-indigo-500/30"
                       />
                       <input
                         type="text"
@@ -141,7 +141,7 @@ export default function AddEndpointPage() {
                           setHeaders(next);
                         }}
                         placeholder="Value"
-                        className="flex-1 px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-transparent transition dark:border-white/10 dark:bg-[#0F172A] dark:text-slate-100 dark:placeholder-slate-500 dark:focus:ring-indigo-500/30"
+                        className="flex-1 px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-transparent transition dark:border-white/10 dark:bg-[#0F172A] dark:text-slate-100 dark:placeholder-slate-500 dark:focus:ring-indigo-500/30"
                       />
                       <button
                         type="button"
@@ -156,19 +156,19 @@ export default function AddEndpointPage() {
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1 dark:text-slate-300">Request Body (Optional)</label>
+                <label className="block text-xs font-medium tracking-wider text-slate-600 mb-1 dark:text-slate-400 uppercase">Request Body (Optional)</label>
                 <textarea
                   value={body}
                   onChange={(e) => setBody(e.target.value)}
                   placeholder='{"key": "value"}'
                   rows={4}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-transparent transition dark:border-white/10 dark:bg-[#0F172A] dark:text-slate-100 dark:placeholder-slate-500 dark:focus:ring-indigo-500/30"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-transparent transition dark:border-white/10 dark:bg-[#0F172A] dark:text-slate-100 dark:placeholder-slate-500 dark:focus:ring-indigo-500/30"
                 />
                 <p className="text-xs text-slate-500 mt-1">For POST/PUT requests</p>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1 dark:text-slate-300">Polling Interval</label>
+                  <label className="block text-xs font-medium tracking-wider text-slate-600 mb-1 dark:text-slate-400 uppercase">Polling Interval</label>
                   <select
                     value={interval}
                     onChange={(e) => setInterval(e.target.value)}
@@ -182,7 +182,7 @@ export default function AddEndpointPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1 dark:text-slate-300">Alert Email</label>
+                  <label className="block text-xs font-medium tracking-wider text-slate-600 mb-1 dark:text-slate-400 uppercase">Alert Email</label>
                   <input
                     type="email"
                     value={alertEmail}

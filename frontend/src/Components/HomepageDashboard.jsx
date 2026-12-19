@@ -125,26 +125,26 @@ export default function HomepageDashboard({ searchQuery = '' }) {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
         <div className="bg-white border border-slate-200 rounded-lg shadow-sm p-4 flex flex-col justify-between dark:bg-[#111827] dark:border-white/10">
-          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Monitored Endpoints</h3>
-          <p className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">{loading ? '—' : endpoints.length}</p>
+          <h3 className="text-xs font-medium tracking-wider text-slate-500 dark:text-slate-400 uppercase">Monitored Endpoints</h3>
+          <p className="text-2xl font-bold tracking-tight font-mono tabular-nums text-indigo-600 dark:text-indigo-400">{loading ? '—' : endpoints.length}</p>
         </div>
         <div className="bg-white border border-slate-200 rounded-lg shadow-sm p-4 flex flex-col justify-between dark:bg-[#111827] dark:border-white/10">
-          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Schema Healthy</h3>
-          <p className="text-2xl font-bold text-green-600 dark:text-green-400">{loading ? '—' : healthyCount}</p>
+          <h3 className="text-xs font-medium tracking-wider text-slate-500 dark:text-slate-400 uppercase">Schema Healthy</h3>
+          <p className="text-2xl font-bold tracking-tight font-mono tabular-nums text-green-600 dark:text-green-400">{loading ? '—' : healthyCount}</p>
         </div>
         <div className="bg-white border border-slate-200 rounded-lg shadow-sm p-4 flex flex-col justify-between dark:bg-[#111827] dark:border-white/10">
-          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Drift Detected</h3>
-          <p className="text-2xl font-bold text-red-600 dark:text-red-400">{loading ? '—' : driftCount}</p>
+          <h3 className="text-xs font-medium tracking-wider text-slate-500 dark:text-slate-400 uppercase">Drift Detected</h3>
+          <p className="text-2xl font-bold tracking-tight font-mono tabular-nums text-red-600 dark:text-red-400">{loading ? '—' : driftCount}</p>
         </div>
         <div className="bg-white border border-slate-200 rounded-lg shadow-sm p-4 flex flex-col justify-between dark:bg-[#111827] dark:border-white/10">
-          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Unresolved Alerts</h3>
-          <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">{loading ? '—' : unresolvedAlerts.length}</p>
+          <h3 className="text-xs font-medium tracking-wider text-slate-500 dark:text-slate-400 uppercase">Unresolved Alerts</h3>
+          <p className="text-2xl font-bold tracking-tight font-mono tabular-nums text-amber-600 dark:text-amber-400">{loading ? '—' : unresolvedAlerts.length}</p>
         </div>
       </div>
 
       <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden dark:bg-[#111827] dark:border-white/10">
         <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between dark:border-white/10 dark:bg-[#111827]/50">
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Monitored Endpoints Table</h2>
+          <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100">Monitored Endpoints Table</h2>
           <div className="flex items-center gap-3">
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
               {filteredEndpoints.length} endpoint{filteredEndpoints.length !== 1 ? 's' : ''}
@@ -171,12 +171,12 @@ export default function HomepageDashboard({ searchQuery = '' }) {
             <table className="w-full text-left border-collapse text-sm">
               <thead className="bg-slate-50 border-b border-slate-200 dark:bg-[#111827]/50 dark:border-white/10">
                 <tr>
-                  <th className="px-4 py-3 font-medium text-slate-600 dark:text-slate-400">Method</th>
-                  <th className="px-4 py-3 font-medium text-slate-600 dark:text-slate-400">Endpoint URL</th>
-                  <th className="px-4 py-3 font-medium text-slate-600 dark:text-slate-400">Schema Status</th>
-                  <th className="px-4 py-3 font-medium text-slate-600 dark:text-slate-400">Interval</th>
-                  <th className="px-4 py-3 font-medium text-slate-600 dark:text-slate-400">Last Checked</th>
-                  <th className="px-4 py-3 font-medium text-slate-600 dark:text-slate-400 text-right">Actions</th>
+                  <th className="px-4 py-3 text-xs font-medium tracking-wider text-slate-600 dark:text-slate-400 uppercase">Method</th>
+                  <th className="px-4 py-3 text-xs font-medium tracking-wider text-slate-600 dark:text-slate-400 uppercase">Endpoint URL</th>
+                  <th className="px-4 py-3 text-xs font-medium tracking-wider text-slate-600 dark:text-slate-400 uppercase">Schema Status</th>
+                  <th className="px-4 py-3 text-xs font-medium tracking-wider text-slate-600 dark:text-slate-400 uppercase">Interval</th>
+                  <th className="px-4 py-3 text-xs font-medium tracking-wider text-slate-600 dark:text-slate-400 uppercase">Last Checked</th>
+                  <th className="px-4 py-3 text-xs font-medium tracking-wider text-slate-600 dark:text-slate-400 text-right uppercase">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-white/10">
@@ -186,8 +186,8 @@ export default function HomepageDashboard({ searchQuery = '' }) {
                   const isDeleting = deletingId === ep.endpointId;
                   return (
                     <tr key={ep.endpointId} className="hover:bg-slate-50 transition dark:hover:bg-white/[0.03]">
-                      <td className="px-4 py-3 font-medium text-slate-900 dark:text-slate-100">{ep.httpMethod}</td>
-                      <td className="px-4 py-3 text-slate-700 dark:text-slate-300 break-all">{ep.endpointUrl}</td>
+                      <td className="px-4 py-3 font-medium font-mono tabular-nums text-slate-900 dark:text-slate-100">{ep.httpMethod}</td>
+                      <td className="px-4 py-3 font-mono tabular-nums text-slate-700 dark:text-slate-300 break-all">{ep.endpointUrl}</td>
                       <td className="px-4 py-3">
                         <span
                           className={`px-2 py-1 rounded-full text-xs font-medium ${
@@ -197,8 +197,8 @@ export default function HomepageDashboard({ searchQuery = '' }) {
                           {isHealthy ? 'Healthy' : 'Drift Detected'}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-slate-700 dark:text-slate-300">{formatInterval(ep.pollingIntervalSeconds)}</td>
-                      <td className="px-4 py-3 text-slate-700 dark:text-slate-300">{formatDateTime(ep.lastCheckedAt)}</td>
+                      <td className="px-4 py-3 font-mono tabular-nums text-slate-700 dark:text-slate-300">{formatInterval(ep.pollingIntervalSeconds)}</td>
+                      <td className="px-4 py-3 font-mono tabular-nums text-slate-700 dark:text-slate-300">{formatDateTime(ep.lastCheckedAt)}</td>
                       <td className="px-4 py-3 text-right">
                         <div className="flex gap-2 justify-end">
                           <button
@@ -233,7 +233,7 @@ export default function HomepageDashboard({ searchQuery = '' }) {
       </div>
       <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden dark:bg-[#111827] dark:border-white/10">
         <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between dark:border-white/10 dark:bg-[#111827]/50">
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Drift Alerts</h2>
+          <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100">Drift Alerts</h2>
           <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
             {alerts.length} alert{alerts.length !== 1 ? 's' : ''}
           </span>
@@ -247,12 +247,12 @@ export default function HomepageDashboard({ searchQuery = '' }) {
             <table className="w-full text-left border-collapse text-sm">
               <thead className="bg-slate-50 border-b border-slate-200 dark:bg-[#111827]/50 dark:border-white/10">
                 <tr>
-                  <th className="px-4 py-3 font-medium text-slate-600 dark:text-slate-400">Endpoint</th>
-                  <th className="px-4 py-3 font-medium text-slate-600 dark:text-slate-400">Breaking Changes</th>
-                  <th className="px-4 py-3 font-medium text-slate-600 dark:text-slate-400">Detected At</th>
-                  <th className="px-4 py-3 font-medium text-slate-600 dark:text-slate-400">Email</th>
-                  <th className="px-4 py-3 font-medium text-slate-600 dark:text-slate-400">Status</th>
-                  <th className="px-4 py-3 font-medium text-slate-600 dark:text-slate-400 text-right">Action</th>
+                  <th className="px-4 py-3 text-xs font-medium tracking-wider text-slate-600 dark:text-slate-400 uppercase">Endpoint</th>
+                  <th className="px-4 py-3 text-xs font-medium tracking-wider text-slate-600 dark:text-slate-400 uppercase">Breaking Changes</th>
+                  <th className="px-4 py-3 text-xs font-medium tracking-wider text-slate-600 dark:text-slate-400 uppercase">Detected At</th>
+                  <th className="px-4 py-3 text-xs font-medium tracking-wider text-slate-600 dark:text-slate-400 uppercase">Email</th>
+                  <th className="px-4 py-3 text-xs font-medium tracking-wider text-slate-600 dark:text-slate-400 uppercase">Status</th>
+                  <th className="px-4 py-3 text-xs font-medium tracking-wider text-slate-600 dark:text-slate-400 text-right uppercase">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-white/10">
@@ -261,7 +261,7 @@ export default function HomepageDashboard({ searchQuery = '' }) {
                   const isResolving = resolvingAlertId === alert.id;
                   return (
                     <tr key={alert.id} className="hover:bg-slate-50 transition dark:hover:bg-white/[0.03]">
-                      <td className="px-4 py-3 font-medium text-slate-900 dark:text-slate-100 break-all">
+                      <td className="px-4 py-3 font-mono tabular-nums text-slate-900 dark:text-slate-100 break-all">
                         <button
                           onClick={() => navigate(`/endpoints/${alert.endpointId}`)}
                           className="text-indigo-600 hover:underline text-left dark:text-indigo-400"
@@ -270,7 +270,7 @@ export default function HomepageDashboard({ searchQuery = '' }) {
                         </button>
                       </td>
                       <td className="px-4 py-3 text-slate-700 dark:text-slate-300">{alert.breakingChangeSummary}</td>
-                      <td className="px-4 py-3 text-slate-700 dark:text-slate-300 whitespace-nowrap">{formatDateTime(alert.detectedAt)}</td>
+                      <td className="px-4 py-3 font-mono tabular-nums text-slate-700 dark:text-slate-300 whitespace-nowrap">{formatDateTime(alert.detectedAt)}</td>
                       <td className="px-4 py-3 text-slate-700 dark:text-slate-300">
                         {alert.emailSent ? `Sent (${alert.emailSentTo})` : 'Not sent'}
                       </td>
