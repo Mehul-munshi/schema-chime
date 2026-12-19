@@ -108,7 +108,7 @@ export default function HomepageDashboard({ searchQuery = '' }) {
   const unresolvedAlerts = alerts.filter((a) => a.status === 'UNRESOLVED');
 
   return (
-    <main className="ml-[10px] mr-[10px] pt-6 pb-10 space-y-6 min-h-screen bg-slate-50 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100">
+    <main className="pt-6 pb-10 space-y-6 min-h-screen bg-slate-50 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100">
       {(error || actionError) && (
         <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm flex items-center justify-between gap-4 dark:bg-rose-900/20 dark:border-rose-500/30 dark:text-rose-400">
           <span>{error || actionError}</span>

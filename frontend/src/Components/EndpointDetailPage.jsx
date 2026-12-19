@@ -129,7 +129,7 @@ export default function EndpointDetailPage() {
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100">
-      <div className="ml-[10px] mr-[10px] pt-6 pb-10 space-y-6">
+      <div className="pt-6 pb-10 space-y-6">
         {actionError && (
           <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm dark:bg-rose-900/20 dark:border-rose-500/30 dark:text-rose-400">
             {actionError}

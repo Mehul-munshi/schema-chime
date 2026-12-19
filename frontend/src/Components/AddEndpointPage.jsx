@@ -63,7 +63,7 @@ export default function AddEndpointPage() {
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100">
-      <div className="ml-[10px] mr-[10px] pt-6 pb-10 space-y-6">
+      <div className="pt-6 pb-10 space-y-6">
         <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden dark:bg-[#111827] dark:border-white/10">
           <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between dark:border-white/10 dark:bg-[#111827]/50">
             <div>
