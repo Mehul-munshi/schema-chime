@@ -106,15 +106,15 @@ export default function HomepageDashboard({ searchQuery = '' }) {
   const methodBadgeClass = (method) => {
     switch (method) {
       case 'GET':
-        return 'bg-emerald-50 text-emerald-700 border border-emerald-100 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-500/30';
+        return 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-500/30';
       case 'POST':
-        return 'bg-sky-50 text-sky-700 border border-sky-100 dark:bg-sky-900/20 dark:text-sky-400 dark:border-sky-500/30';
+        return 'bg-sky-50 text-sky-700 border border-sky-200 dark:bg-sky-900/20 dark:text-sky-400 dark:border-sky-500/30';
       case 'PUT':
-        return 'bg-amber-50 text-amber-700 border border-amber-100 dark:bg-amber-900/20 dark:text-amber-400 dark:border-amber-500/30';
+        return 'bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-900/20 dark:text-amber-400 dark:border-amber-500/30';
       case 'DELETE':
-        return 'bg-rose-50 text-rose-700 border border-rose-100 dark:bg-rose-900/20 dark:text-rose-400 dark:border-rose-500/30';
+        return 'bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-900/20 dark:text-rose-400 dark:border-rose-500/30';
       default:
-        return 'bg-slate-50 text-slate-700 border border-slate-100 dark:bg-slate-800/50 dark:text-slate-300 dark:border-white/10';
+        return 'bg-slate-50 text-slate-700 border border-slate-200 dark:bg-slate-800/50 dark:text-slate-300 dark:border-white/10';
     }
   };
 
@@ -123,7 +123,7 @@ export default function HomepageDashboard({ searchQuery = '' }) {
   const unresolvedAlerts = alerts.filter((a) => a.status === 'UNRESOLVED');
 
   return (
-    <main className="max-w-[1600px] mx-auto px-6 lg:px-10 pt-6 pb-10 space-y-6 min-h-screen bg-slate-50 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100">
+    <main className="max-w-[1600px] mx-auto px-6 lg:px-10 pt-6 pb-10 space-y-6 min-h-screen bg-[#F8FAFC] dark:bg-[#090D16] dark:bg-[radial-gradient(ellipse_at_top,_rgba(99,102,241,0.12),_transparent_60%)] text-slate-900 dark:text-slate-100">
       {(error || actionError) && (
         <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm flex items-center justify-between gap-4 dark:bg-rose-900/20 dark:border-rose-500/30 dark:text-rose-400">
           <span>{error || actionError}</span>
@@ -139,25 +139,25 @@ export default function HomepageDashboard({ searchQuery = '' }) {
       )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
-        <div className="border-t-2 border-indigo-500 bg-white border border-slate-200 rounded-lg shadow-sm p-4 flex flex-col justify-between dark:bg-[#111827] dark:border-white/10 dark:border-indigo-500/30 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md">
+        <div className="border-t-2 border-indigo-500 bg-white border border-slate-200/80 rounded-lg shadow-sm p-4 flex flex-col justify-between dark:bg-[#111827]/90 dark:border-white/10 dark:border-indigo-400 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.03)] transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md">
           <h3 className="text-xs font-medium tracking-wider text-slate-500 dark:text-slate-400 uppercase">Monitored Endpoints</h3>
           <p className="text-2xl font-bold tracking-tight font-mono tabular-nums text-indigo-600 dark:text-indigo-400">{loading ? '—' : endpoints.length}</p>
         </div>
-        <div className="border-t-2 border-emerald-500 bg-white border border-slate-200 rounded-lg shadow-sm p-4 flex flex-col justify-between dark:bg-[#111827] dark:border-white/10 dark:border-emerald-500/30 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md">
+        <div className="border-t-2 border-emerald-500 bg-white border border-slate-200/80 rounded-lg shadow-sm p-4 flex flex-col justify-between dark:bg-[#111827]/90 dark:border-white/10 dark:border-emerald-400 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.03)] transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md">
           <h3 className="text-xs font-medium tracking-wider text-slate-500 dark:text-slate-400 uppercase">Schema Healthy</h3>
           <p className="text-2xl font-bold tracking-tight font-mono tabular-nums text-green-600 dark:text-green-400">{loading ? '—' : healthyCount}</p>
         </div>
-        <div className="border-t-2 border-rose-500 bg-white border border-slate-200 rounded-lg shadow-sm p-4 flex flex-col justify-between dark:bg-[#111827] dark:border-white/10 dark:border-rose-500/30 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md">
+        <div className="border-t-2 border-rose-500 bg-white border border-slate-200/80 rounded-lg shadow-sm p-4 flex flex-col justify-between dark:bg-[#111827]/90 dark:border-white/10 dark:border-rose-400 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.03)] transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md">
           <h3 className="text-xs font-medium tracking-wider text-slate-500 dark:text-slate-400 uppercase">Drift Detected</h3>
           <p className="text-2xl font-bold tracking-tight font-mono tabular-nums text-red-600 dark:text-red-400">{loading ? '—' : driftCount}</p>
         </div>
-        <div className="border-t-2 border-amber-500 bg-white border border-slate-200 rounded-lg shadow-sm p-4 flex flex-col justify-between dark:bg-[#111827] dark:border-white/10 dark:border-amber-500/30 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md">
+        <div className="border-t-2 border-amber-500 bg-white border border-slate-200/80 rounded-lg shadow-sm p-4 flex flex-col justify-between dark:bg-[#111827]/90 dark:border-white/10 dark:border-amber-400 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.03)] transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md">
           <h3 className="text-xs font-medium tracking-wider text-slate-500 dark:text-slate-400 uppercase">Unresolved Alerts</h3>
           <p className="text-2xl font-bold tracking-tight font-mono tabular-nums text-amber-600 dark:text-amber-400">{loading ? '—' : unresolvedAlerts.length}</p>
         </div>
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden dark:bg-[#111827] dark:border-white/10">
+      <div className="bg-white border border-slate-200/80 rounded-lg shadow-sm overflow-hidden dark:bg-[#111827]/90 dark:border-white/10 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.03)]">
         <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between dark:border-white/10 dark:bg-[#111827]/50">
           <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100">Monitored Endpoints Table</h2>
           <div className="flex items-center gap-3">
@@ -211,7 +211,7 @@ export default function HomepageDashboard({ searchQuery = '' }) {
                       <td className="px-4 py-3 font-mono tabular-nums text-slate-700 dark:text-slate-300 break-all">{ep.endpointUrl}</td>
                       <td className="px-4 py-3">
                         <span
-                          className={`relative pl-3 pr-2 py-1 rounded-full text-xs font-medium border ${isHealthy ? 'bg-green-100 text-green-700 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-emerald-500/30 border-emerald-100' : 'bg-red-100 text-red-700 dark:bg-rose-500/15 dark:text-rose-400 dark:border-rose-500/30 border-rose-100'}`}
+                          className={`relative pl-3 pr-2 py-1 rounded-full text-xs font-medium border ${isHealthy ? 'bg-green-100 text-green-700 border-green-200 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-emerald-500/30' : 'bg-red-100 text-red-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-400 dark:border-rose-500/30'}`}
                         >
                           <span className="absolute left-2 top-1/2 -translate-y-1/2 w-1 h-1 rounded-full animate-pulse bg-emerald-500 dark:bg-emerald-400" aria-hidden="true" />
                           {isHealthy ? 'Healthy' : 'Drift Detected'}
@@ -251,7 +251,7 @@ export default function HomepageDashboard({ searchQuery = '' }) {
           )}
         </div>
       </div>
-      <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden dark:bg-[#111827] dark:border-white/10">
+      <div className="bg-white border border-slate-200/80 rounded-lg shadow-sm overflow-hidden dark:bg-[#111827]/90 dark:border-white/10 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.03)]">
         <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between dark:border-white/10 dark:bg-[#111827]/50">
           <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100">Drift Alerts</h2>
           <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -297,7 +297,7 @@ export default function HomepageDashboard({ searchQuery = '' }) {
                       <td className="px-4 py-3">
                         <span
                           className={`px-2 py-1 rounded-full text-xs font-medium ${
-                            isResolved ? 'bg-green-100 text-green-700 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-emerald-500/30 border-emerald-100' : 'bg-red-100 text-red-700 dark:bg-rose-500/15 dark:text-rose-400 dark:border-rose-500/30 border-rose-100'
+                            isResolved ? 'bg-green-100 text-green-700 border-green-200 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-emerald-500/30' : 'bg-red-100 text-red-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-400 dark:border-rose-500/30'
                           } border`}
                         >
                           {alert.status}

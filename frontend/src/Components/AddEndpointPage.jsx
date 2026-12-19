@@ -62,9 +62,9 @@ export default function AddEndpointPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100">
+    <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#090D16] dark:bg-[radial-gradient(ellipse_at_top,_rgba(99,102,241,0.12),_transparent_60%)] text-slate-900 dark:text-slate-100">
       <div className="max-w-[1600px] mx-auto px-6 lg:px-10 pt-6 pb-10 space-y-6">
-        <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden dark:bg-[#111827] dark:border-white/10">
+        <div className="bg-white border border-slate-200/80 rounded-lg shadow-sm overflow-hidden dark:bg-[#111827]/90 dark:border-white/10 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.03)]">
           <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between dark:border-white/10 dark:bg-[#111827]/50">
             <div>
               <h1 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Register New API Endpoint</h1>
@@ -202,7 +202,7 @@ export default function AddEndpointPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 shadow-sm shadow-indigo-500/30 transition dark:hover:bg-indigo-600/90"
+                  className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 shadow-sm shadow-indigo-500/30 transition dark:bg-indigo-500 dark:hover:bg-indigo-400"
                 >
                   {submitting ? 'Saving...' : 'Save Endpoint'}
                 </button>

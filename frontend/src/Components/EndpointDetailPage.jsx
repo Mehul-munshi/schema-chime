@@ -135,7 +135,7 @@ export default function EndpointDetailPage() {
   const history = Array.isArray(detail.recentHistory) ? detail.recentHistory : [];
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100">
+    <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#090D16] dark:bg-[radial-gradient(ellipse_at_top,_rgba(99,102,241,0.12),_transparent_60%)] text-slate-900 dark:text-slate-100">
       <div className="max-w-[1600px] mx-auto px-6 lg:px-10 pt-6 pb-10 space-y-6">
         {actionError && (
           <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm dark:bg-rose-900/20 dark:border-rose-500/30 dark:text-rose-400">
@@ -144,7 +144,7 @@ export default function EndpointDetailPage() {
         )}
 
         {/* Endpoint header card */}
-        <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden dark:bg-[#111827] dark:border-white/10">
+        <div className="bg-white border border-slate-200/80 rounded-lg shadow-sm overflow-hidden dark:bg-[#111827]/90 dark:border-white/10 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.03)]">
           <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex flex-col md:flex-row md:items-center justify-between gap-3 dark:border-white/10 dark:bg-[#111827]/50">
             <div>
               <h1 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Endpoint Detail</h1>
@@ -193,7 +193,7 @@ export default function EndpointDetailPage() {
             onClick={handleAcceptBaseline}
             disabled={accepting || checking || !detail.latestPayloadJson || isHealthy}
             title={isHealthy ? 'Schema already matches baseline' : undefined}
-            className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 shadow-sm shadow-indigo-500/30 transition dark:hover:bg-indigo-600/90"
+            className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 shadow-sm shadow-indigo-500/30 transition dark:bg-indigo-500 dark:hover:bg-indigo-400"
           >
             {accepting ? 'Accepting...' : 'Accept New Baseline'}
           </button>
@@ -201,7 +201,7 @@ export default function EndpointDetailPage() {
 
         {/* Drift Summary (What Broke) alert card */}
         {(!isHealthy || driftItems.length > 0) && (
-          <div className="bg-white border border-red-100 rounded-lg shadow-sm overflow-hidden dark:bg-[#111827] dark:border-white/10">
+          <div className="bg-white border border-red-100/80 rounded-lg shadow-sm overflow-hidden dark:bg-[#111827]/90 dark:border-white/10 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.03)]">
             <div className="px-6 py-4 border-b border-red-100 bg-red-50 flex items-start gap-3 dark:border-white/10 dark:bg-[#111827]/50">
               <div className="w-6 h-6 rounded-full bg-red-100 dark:bg-rose-900/30 flex items-center justify-center shrink-0">
                 <span className="text-[10px] font-bold text-red-700 dark:text-rose-400">!</span>
@@ -268,7 +268,7 @@ export default function EndpointDetailPage() {
         </div>
 
         {/* Recent Check History table */}
-        <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden dark:bg-[#111827] dark:border-white/10">
+        <div className="bg-white border border-slate-200/80 rounded-lg shadow-sm overflow-hidden dark:bg-[#111827]/90 dark:border-white/10 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.03)]">
           <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-[#111827]/50">
             <h3 className="text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">Recent Check History</h3>
           </div>

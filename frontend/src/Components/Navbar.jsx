@@ -17,11 +17,11 @@ export default function Navbar({ searchQuery, setSearchQuery }) {
   const { theme, toggleTheme } = useTheme();
 
   return (
-    <header className="w-full sticky top-0 z-30 flex items-center justify-between px-6 py-4 bg-white/80 dark:bg-[#0B0F17]/80 border-b border-slate-200/80 dark:border-white/10 backdrop-blur-md">
+    <header className="w-full sticky top-0 z-30 flex items-center justify-between px-6 py-4 bg-white/80 dark:bg-[#090D16]/80 border-b border-slate-200/80 dark:border-white/10 backdrop-blur-md">
       <div className="max-w-[1600px] mx-auto px-6 lg:px-10 w-full flex items-center justify-between">
         <div className="flex items-center gap-2">
         <span className="font-sans text-[27px] font-bold tracking-tight text-slate-900 dark:text-slate-100">Schema</span>
-        <span className="font-sans text-[27px] font-bold tracking-tight text-indigo-600 dark:text-indigo-400">Chime</span>
+        <span className="font-sans text-[27px] font-bold tracking-tight bg-gradient-text">Chime</span>
         <span className="animate-live-pulse inline-block w-2 h-2 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)] ml-2 translate-y-[4px]" aria-label="Live" />
       </div>
       <div className="flex items-center gap-4">
@@ -46,7 +46,7 @@ export default function Navbar({ searchQuery, setSearchQuery }) {
         </button>
         <Link
           to="/endpoints/new"
-          className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium flex items-center gap-2 hover:bg-indigo-700 dark:hover:bg-indigo-600/90 shadow-sm shadow-indigo-500/30 transition"
+          className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium flex items-center gap-2 hover:bg-indigo-500 dark:hover:bg-indigo-400 shadow-sm shadow-indigo-500/30 transition"
           aria-label="Add API Endpoint"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
