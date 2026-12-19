@@ -1,13 +1,25 @@
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080').replace(/\/$/, '');
 
+function getAuthHeaders() {
+  const token = localStorage.getItem('token');
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
 async function request(path, options = {}) {
   const response = await fetch(`${API_BASE}${path}`, {
     headers: {
       'Content-Type': 'application/json',
+      ...getAuthHeaders(),
       ...(options.headers || {}),
     },
     ...options,
   });
+
+  if (response.status === 401) {
+    localStorage.removeItem('token');
+    window.dispatchEvent(new Event('auth:logout'));
+    throw new Error('Authentication required');
+  }
 
   if (!response.ok) {
     let message = `Request failed (${response.status} ${response.statusText})`;
@@ -79,4 +91,30 @@ export function resolveAlert(id) {
   return request(`/api/alerts/${id}/resolve`, {
     method: 'PUT',
   });
+}
+
+export async function login(email, password) {
+  const response = await fetch(`${API_BASE}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password }),
+  });
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.message || 'Login failed');
+  }
+  return response.json();
+}
+
+export async function register(fullName, email, password) {
+  const response = await fetch(`${API_BASE}/api/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ fullName, email, password }),
+  });
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.message || 'Registration failed');
+  }
+  return response.json();
 }
