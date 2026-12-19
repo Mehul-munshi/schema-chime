@@ -1,20 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import {
-  acceptEndpointBaseline,
+import { acceptEndpointBaseline,
   fetchAlerts,
   fetchEndpointDetail,
   triggerEndpointCheck,
 } from '../api';
-
-function formatJson(raw) {
-  if (!raw) return 'No data available yet.';
-  try {
-    return JSON.stringify(JSON.parse(raw), null, 2);
-  } catch {
-    return raw;
-  }
-}
+import JsonDiffViewer from './JsonDiffViewer';
 
 function formatDateTime(value) {
   if (!value) return '—';
@@ -31,13 +22,6 @@ export default function EndpointDetailPage() {
   const [actionError, setActionError] = useState('');
   const [checking, setChecking] = useState(false);
   const [accepting, setAccepting] = useState(false);
-  const [copiedPanel, setCopiedPanel] = useState<'baseline' | 'latest' | null>(null);
-
-  const copyToClipboard = async (panel, text) => {
-    await navigator.clipboard.writeText(text);
-    setCopiedPanel(panel);
-    setTimeout(() => setCopiedPanel(null), 2000);
-  };
 
   const loadDetail = useCallback(async () => {
     setLoading(true);
@@ -225,44 +209,16 @@ export default function EndpointDetailPage() {
 
         {/* JSON comparison: Expected Baseline Schema vs Latest Response Payload */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-[#0B1120] text-slate-100 rounded-xl shadow-md border border-slate-800 overflow-hidden flex flex-col">
-            <div className="px-6 py-3 border-b border-slate-800 flex items-center justify-between">
-              <h3 className="text-sm font-semibold tracking-tight text-slate-100">Expected Baseline Schema</h3>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => copyToClipboard('baseline', detail.baselineSchemaJson || '')}
-                  disabled={copiedPanel === 'baseline'}
-                  className="px-2 py-1 rounded text-[10px] font-medium border border-slate-700 bg-[#111827] text-slate-400 hover:bg-[#1a1f2e] transition"
-                  title="Copy schema"
-                >
-                  {copiedPanel === 'baseline' ? 'Copied!' : 'Copy'}
-                </button>
-                <span className="text-[10px] font-medium text-slate-500 uppercase tracking-wider">application/json</span>
-              </div>
-            </div>
-            <pre className="p-6 overflow-auto font-mono tabular-nums text-xs text-slate-300 max-h-96 scrollbar-hide">
-              {formatJson(detail.baselineSchemaJson)}
-            </pre>
-          </div>
-          <div className="bg-[#0B1120] text-slate-100 rounded-xl shadow-md border border-slate-800 overflow-hidden flex flex-col">
-            <div className="px-6 py-3 border-b border-slate-800 flex items-center justify-between">
-              <h3 className="text-sm font-semibold tracking-tight text-slate-100">Latest Response Payload</h3>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => copyToClipboard('latest', detail.latestPayloadJson || '')}
-                  disabled={copiedPanel === 'latest'}
-                  className="px-2 py-1 rounded text-[10px] font-medium border border-slate-700 bg-[#111827] text-slate-400 hover:bg-[#1a1f2e] transition"
-                  title="Copy payload"
-                >
-                  {copiedPanel === 'latest' ? 'Copied!' : 'Copy'}
-                </button>
-                <span className="text-[10px] font-medium text-slate-500 uppercase tracking-wider">application/json</span>
-              </div>
-            </div>
-            <pre className="p-6 overflow-auto font-mono tabular-nums text-xs text-slate-300 max-h-96 scrollbar-hide">
-              {formatJson(detail.latestPayloadJson)}
-            </pre>
-          </div>
+          <JsonDiffViewer
+            baselineRaw={detail.baselineSchemaJson || ''}
+            latestRaw={detail.latestPayloadJson || ''}
+            label="Expected Baseline Schema"
+          />
+          <JsonDiffViewer
+            baselineRaw={detail.latestPayloadJson || ''}
+            latestRaw={detail.baselineSchemaJson || ''}
+            label="Latest Response Payload"
+          />
         </div>
 
         {/* Recent Check History table */}
