@@ -25,4 +25,7 @@ public interface MonitoredEndpointRepository extends JpaRepository<MonitoredEndp
 
     @Query("SELECT e.id AS id, e.lastCheckedAt AS lastCheckedAt, e.pollingIntervalSeconds AS pollingIntervalSeconds FROM MonitoredEndpoint e WHERE e.user.id = ?1")
     List<EndpointPollTarget> findAllPollTargetsByUserId(Long userId);
+
+    @Query("SELECT e.id AS id, e.lastCheckedAt AS lastCheckedAt, e.pollingIntervalSeconds AS pollingIntervalSeconds FROM MonitoredEndpoint e")
+    List<EndpointPollTarget> findAllPollTargetsAllUsers();
 }

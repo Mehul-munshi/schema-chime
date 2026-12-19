@@ -138,16 +138,21 @@ public class EndpointMonitoringService {
                     schemaResult = "DRIFT_DETECTED";
 
                     if (!driftAlertRepository.existsByEndpointIdAndStatus(endpoint.getId(), "UNRESOLVED")) {
-                        boolean sent = emailAlertService.sendDriftAlert(endpoint, drift);
-
                         DriftAlert alert = new DriftAlert();
                         alert.setEndpoint(endpoint);
                         alert.setDetectedAt(now);
                         alert.setBreakingChangeSummary(String.join("; ", drift));
                         alert.setEmailSentTo(endpoint.getAlertEmail());
-                        alert.setEmailSent(sent);
+                        alert.setEmailSent(false);
                         alert.setStatus("UNRESOLVED");
                         driftAlertRepository.save(alert);
+
+                        User user = endpoint.getUser();
+                        if (user != null && user.getEmail() != null && !user.getEmail().isBlank()) {
+                            boolean sent = emailAlertService.sendDriftAlert(user.getEmail(), endpoint, alert);
+                            alert.setEmailSent(sent);
+                            driftAlertRepository.save(alert);
+                        }
                     }
                 } else {
                     endpoint.setStatus("HEALTHY");
@@ -167,7 +172,6 @@ public class EndpointMonitoringService {
         endpointRepository.save(endpoint);
     }
 
-    @Scheduled(fixedDelay = 15000)
     public void pollDueEndpoints() {
         Object principal = SecurityContextHolder.getContext().getAuthentication();
         if (principal == null || !(principal instanceof UserDetails)) {
@@ -180,6 +184,16 @@ public class EndpointMonitoringService {
         }
 
         List<MonitoredEndpointRepository.EndpointPollTarget> endpoints = endpointRepository.findAllPollTargetsByUserId(user.getId());
+        pollEndpoints(endpoints);
+    }
+
+    @Scheduled(fixedDelay = 15000)
+    public void pollAllDueEndpointsForScheduler() {
+        List<MonitoredEndpointRepository.EndpointPollTarget> endpoints = endpointRepository.findAllPollTargetsAllUsers();
+        pollEndpoints(endpoints);
+    }
+
+    private void pollEndpoints(List<MonitoredEndpointRepository.EndpointPollTarget> endpoints) {
         LocalDateTime now = LocalDateTime.now();
 
         for (MonitoredEndpointRepository.EndpointPollTarget endpoint : endpoints) {
