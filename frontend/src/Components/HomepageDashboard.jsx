@@ -108,14 +108,14 @@ export default function HomepageDashboard({ searchQuery = '' }) {
   const unresolvedAlerts = alerts.filter((a) => a.status === 'UNRESOLVED');
 
   return (
-    <main className="ml-[10px] mr-[10px] pt-6 pb-10 space-y-6">
+    <main className="ml-[10px] mr-[10px] pt-6 pb-10 space-y-6 min-h-screen bg-slate-50 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100">
       {(error || actionError) && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm flex items-center justify-between gap-4">
+        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm flex items-center justify-between gap-4 dark:bg-rose-900/20 dark:border-rose-500/30 dark:text-rose-400">
           <span>{error || actionError}</span>
           {error && (
             <button
               onClick={loadDashboard}
-              className="px-3 py-1 rounded bg-red-100 hover:bg-red-200 text-red-800 text-xs font-medium transition shrink-0"
+              className="px-3 py-1 rounded bg-red-100 hover:bg-red-200 text-red-800 text-xs font-medium transition shrink-0 dark:bg-rose-900/30 dark:hover:bg-rose-500/30 dark:text-rose-300"
             >
               Retry
             </button>
@@ -124,35 +124,35 @@ export default function HomepageDashboard({ searchQuery = '' }) {
       )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
-        <div className="bg-white border border-slate-200 rounded-lg shadow-sm p-4 flex flex-col justify-between">
-          <h3 className="text-sm font-semibold text-slate-900">Monitored Endpoints</h3>
-          <p className="text-2xl font-bold text-indigo-600">{loading ? '—' : endpoints.length}</p>
+        <div className="bg-white border border-slate-200 rounded-lg shadow-sm p-4 flex flex-col justify-between dark:bg-[#111827] dark:border-white/10">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Monitored Endpoints</h3>
+          <p className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">{loading ? '—' : endpoints.length}</p>
         </div>
-        <div className="bg-white border border-slate-200 rounded-lg shadow-sm p-4 flex flex-col justify-between">
-          <h3 className="text-sm font-semibold text-slate-900">Schema Healthy</h3>
-          <p className="text-2xl font-bold text-green-600">{loading ? '—' : healthyCount}</p>
+        <div className="bg-white border border-slate-200 rounded-lg shadow-sm p-4 flex flex-col justify-between dark:bg-[#111827] dark:border-white/10">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Schema Healthy</h3>
+          <p className="text-2xl font-bold text-green-600 dark:text-green-400">{loading ? '—' : healthyCount}</p>
         </div>
-        <div className="bg-white border border-slate-200 rounded-lg shadow-sm p-4 flex flex-col justify-between">
-          <h3 className="text-sm font-semibold text-slate-900">Drift Detected</h3>
-          <p className="text-2xl font-bold text-red-600">{loading ? '—' : driftCount}</p>
+        <div className="bg-white border border-slate-200 rounded-lg shadow-sm p-4 flex flex-col justify-between dark:bg-[#111827] dark:border-white/10">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Drift Detected</h3>
+          <p className="text-2xl font-bold text-red-600 dark:text-red-400">{loading ? '—' : driftCount}</p>
         </div>
-        <div className="bg-white border border-slate-200 rounded-lg shadow-sm p-4 flex flex-col justify-between">
-          <h3 className="text-sm font-semibold text-slate-900">Unresolved Alerts</h3>
-          <p className="text-2xl font-bold text-amber-600">{loading ? '—' : unresolvedAlerts.length}</p>
+        <div className="bg-white border border-slate-200 rounded-lg shadow-sm p-4 flex flex-col justify-between dark:bg-[#111827] dark:border-white/10">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Unresolved Alerts</h3>
+          <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">{loading ? '—' : unresolvedAlerts.length}</p>
         </div>
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-slate-900">Monitored Endpoints Table</h2>
+      <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden dark:bg-[#111827] dark:border-white/10">
+        <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between dark:border-white/10 dark:bg-[#111827]/50">
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Monitored Endpoints Table</h2>
           <div className="flex items-center gap-3">
-            <span className="text-xs font-medium text-slate-500">
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
               {filteredEndpoints.length} endpoint{filteredEndpoints.length !== 1 ? 's' : ''}
             </span>
             <button
               onClick={loadDashboard}
               disabled={loading}
-              className="px-3 py-1 text-xs border border-slate-300 rounded hover:bg-slate-100 text-slate-700 disabled:opacity-50 transition"
+              className="px-3 py-1 text-xs border border-slate-300 rounded hover:bg-slate-100 text-slate-700 disabled:opacity-50 transition dark:border-white/10 dark:hover:bg-white/[0.03] dark:text-slate-300"
             >
               {loading ? 'Refreshing...' : 'Refresh'}
             </button>
@@ -160,64 +160,64 @@ export default function HomepageDashboard({ searchQuery = '' }) {
         </div>
         <div className="overflow-x-auto p-4">
           {loading ? (
-            <div className="p-8 text-center text-slate-500 text-sm">Loading monitored endpoints...</div>
+            <div className="p-8 text-center text-slate-500 text-sm dark:text-slate-400">Loading monitored endpoints...</div>
           ) : filteredEndpoints.length === 0 ? (
-            <div className="p-8 text-center text-slate-500 text-sm">
+            <div className="p-8 text-center text-slate-500 text-sm dark:text-slate-400">
               {endpoints.length === 0
                 ? 'No endpoints registered yet. Click "Add API Endpoint" to get started.'
                 : 'No endpoints found matching your search.'}
             </div>
           ) : (
             <table className="w-full text-left border-collapse text-sm">
-              <thead className="bg-slate-50 border-b border-slate-200">
+              <thead className="bg-slate-50 border-b border-slate-200 dark:bg-[#111827]/50 dark:border-white/10">
                 <tr>
-                  <th className="px-4 py-3 font-medium text-slate-600">Method</th>
-                  <th className="px-4 py-3 font-medium text-slate-600">Endpoint URL</th>
-                  <th className="px-4 py-3 font-medium text-slate-600">Schema Status</th>
-                  <th className="px-4 py-3 font-medium text-slate-600">Interval</th>
-                  <th className="px-4 py-3 font-medium text-slate-600">Last Checked</th>
-                  <th className="px-4 py-3 font-medium text-slate-600 text-right">Actions</th>
+                  <th className="px-4 py-3 font-medium text-slate-600 dark:text-slate-400">Method</th>
+                  <th className="px-4 py-3 font-medium text-slate-600 dark:text-slate-400">Endpoint URL</th>
+                  <th className="px-4 py-3 font-medium text-slate-600 dark:text-slate-400">Schema Status</th>
+                  <th className="px-4 py-3 font-medium text-slate-600 dark:text-slate-400">Interval</th>
+                  <th className="px-4 py-3 font-medium text-slate-600 dark:text-slate-400">Last Checked</th>
+                  <th className="px-4 py-3 font-medium text-slate-600 dark:text-slate-400 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200">
+              <tbody className="divide-y divide-slate-200 dark:divide-white/10">
                 {filteredEndpoints.map((ep) => {
                   const isHealthy = ep.status === 'HEALTHY';
                   const isRunning = runningId === ep.endpointId;
                   const isDeleting = deletingId === ep.endpointId;
                   return (
-                    <tr key={ep.endpointId} className="hover:bg-slate-50 transition">
-                      <td className="px-4 py-3 font-medium text-slate-900">{ep.httpMethod}</td>
-                      <td className="px-4 py-3 text-slate-700 break-all">{ep.endpointUrl}</td>
+                    <tr key={ep.endpointId} className="hover:bg-slate-50 transition dark:hover:bg-white/[0.03]">
+                      <td className="px-4 py-3 font-medium text-slate-900 dark:text-slate-100">{ep.httpMethod}</td>
+                      <td className="px-4 py-3 text-slate-700 dark:text-slate-300 break-all">{ep.endpointUrl}</td>
                       <td className="px-4 py-3">
                         <span
                           className={`px-2 py-1 rounded-full text-xs font-medium ${
-                            isHealthy ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
-                          }`}
+                            isHealthy ? 'bg-green-100 text-green-700 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-emerald-500/30 border-emerald-100' : 'bg-red-100 text-red-700 dark:bg-rose-500/15 dark:text-rose-400 dark:border-rose-500/30 border-rose-100'
+                          } border`}
                         >
                           {isHealthy ? 'Healthy' : 'Drift Detected'}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-slate-700">{formatInterval(ep.pollingIntervalSeconds)}</td>
-                      <td className="px-4 py-3 text-slate-700">{formatDateTime(ep.lastCheckedAt)}</td>
+                      <td className="px-4 py-3 text-slate-700 dark:text-slate-300">{formatInterval(ep.pollingIntervalSeconds)}</td>
+                      <td className="px-4 py-3 text-slate-700 dark:text-slate-300">{formatDateTime(ep.lastCheckedAt)}</td>
                       <td className="px-4 py-3 text-right">
                         <div className="flex gap-2 justify-end">
                           <button
                             onClick={() => navigate(`/endpoints/${ep.endpointId}`)}
-                            className="px-3 py-1.5 text-xs border border-slate-300 rounded hover:bg-slate-100 text-slate-700 transition"
+                            className="px-3 py-1.5 text-xs border border-slate-300 rounded hover:bg-slate-100 text-slate-700 transition dark:border-white/10 dark:hover:bg-white/[0.03] dark:text-slate-300"
                           >
                             Inspect Diff
                           </button>
                           <button
                             onClick={() => handleRunNow(ep.endpointId)}
                             disabled={isRunning || isDeleting}
-                            className="px-3 py-1.5 text-xs border border-slate-300 rounded hover:bg-slate-100 text-slate-700 disabled:opacity-50 transition"
+                            className="px-3 py-1.5 text-xs border border-slate-300 rounded hover:bg-slate-100 text-slate-700 disabled:opacity-50 transition dark:border-white/10 dark:hover:bg-white/[0.03] dark:text-slate-300"
                           >
                             {isRunning ? 'Running...' : 'Run Now'}
                           </button>
                           <button
                             onClick={() => handleDelete(ep.endpointId)}
                             disabled={isDeleting || isRunning}
-                            className="px-3 py-1.5 text-xs border border-slate-300 rounded hover:bg-red-50 text-red-600 hover:text-red-700 disabled:opacity-50 transition"
+                            className="px-3 py-1.5 text-xs border border-slate-300 rounded hover:bg-red-50 text-red-600 hover:text-red-700 disabled:opacity-50 transition dark:border-white/10 dark:hover:bg-white/[0.03] dark:text-slate-300 dark:hover:text-red-400"
                           >
                             {isDeleting ? 'Deleting...' : 'Delete'}
                           </button>
@@ -231,54 +231,54 @@ export default function HomepageDashboard({ searchQuery = '' }) {
           )}
         </div>
       </div>
-      <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-slate-900">Drift Alerts</h2>
-          <span className="text-xs font-medium text-slate-500">
+      <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden dark:bg-[#111827] dark:border-white/10">
+        <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between dark:border-white/10 dark:bg-[#111827]/50">
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Drift Alerts</h2>
+          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
             {alerts.length} alert{alerts.length !== 1 ? 's' : ''}
           </span>
         </div>
         <div className="overflow-x-auto p-4">
           {loading ? (
-            <div className="p-6 text-center text-slate-500 text-sm">Loading alerts...</div>
+            <div className="p-6 text-center text-slate-500 text-sm dark:text-slate-400">Loading alerts...</div>
           ) : alerts.length === 0 ? (
-            <div className="p-6 text-center text-slate-500 text-sm">No drift alerts recorded.</div>
+            <div className="p-6 text-center text-slate-500 text-sm dark:text-slate-400">No drift alerts recorded.</div>
           ) : (
             <table className="w-full text-left border-collapse text-sm">
-              <thead className="bg-slate-50 border-b border-slate-200">
+              <thead className="bg-slate-50 border-b border-slate-200 dark:bg-[#111827]/50 dark:border-white/10">
                 <tr>
-                  <th className="px-4 py-3 font-medium text-slate-600">Endpoint</th>
-                  <th className="px-4 py-3 font-medium text-slate-600">Breaking Changes</th>
-                  <th className="px-4 py-3 font-medium text-slate-600">Detected At</th>
-                  <th className="px-4 py-3 font-medium text-slate-600">Email</th>
-                  <th className="px-4 py-3 font-medium text-slate-600">Status</th>
-                  <th className="px-4 py-3 font-medium text-slate-600 text-right">Action</th>
+                  <th className="px-4 py-3 font-medium text-slate-600 dark:text-slate-400">Endpoint</th>
+                  <th className="px-4 py-3 font-medium text-slate-600 dark:text-slate-400">Breaking Changes</th>
+                  <th className="px-4 py-3 font-medium text-slate-600 dark:text-slate-400">Detected At</th>
+                  <th className="px-4 py-3 font-medium text-slate-600 dark:text-slate-400">Email</th>
+                  <th className="px-4 py-3 font-medium text-slate-600 dark:text-slate-400">Status</th>
+                  <th className="px-4 py-3 font-medium text-slate-600 dark:text-slate-400 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200">
+              <tbody className="divide-y divide-slate-200 dark:divide-white/10">
                 {alerts.map((alert) => {
                   const isResolved = alert.status === 'RESOLVED';
                   const isResolving = resolvingAlertId === alert.id;
                   return (
-                    <tr key={alert.id} className="hover:bg-slate-50 transition">
-                      <td className="px-4 py-3 font-medium text-slate-900 break-all">
+                    <tr key={alert.id} className="hover:bg-slate-50 transition dark:hover:bg-white/[0.03]">
+                      <td className="px-4 py-3 font-medium text-slate-900 dark:text-slate-100 break-all">
                         <button
                           onClick={() => navigate(`/endpoints/${alert.endpointId}`)}
-                          className="text-indigo-600 hover:underline text-left"
+                          className="text-indigo-600 hover:underline text-left dark:text-indigo-400"
                         >
                           {alert.endpointUrl}
                         </button>
                       </td>
-                      <td className="px-4 py-3 text-slate-700">{alert.breakingChangeSummary}</td>
-                      <td className="px-4 py-3 text-slate-700 whitespace-nowrap">{formatDateTime(alert.detectedAt)}</td>
-                      <td className="px-4 py-3 text-slate-700">
+                      <td className="px-4 py-3 text-slate-700 dark:text-slate-300">{alert.breakingChangeSummary}</td>
+                      <td className="px-4 py-3 text-slate-700 dark:text-slate-300 whitespace-nowrap">{formatDateTime(alert.detectedAt)}</td>
+                      <td className="px-4 py-3 text-slate-700 dark:text-slate-300">
                         {alert.emailSent ? `Sent (${alert.emailSentTo})` : 'Not sent'}
                       </td>
                       <td className="px-4 py-3">
                         <span
                           className={`px-2 py-1 rounded-full text-xs font-medium ${
-                            isResolved ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
-                          }`}
+                            isResolved ? 'bg-green-100 text-green-700 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-emerald-500/30 border-emerald-100' : 'bg-red-100 text-red-700 dark:bg-rose-500/15 dark:text-rose-400 dark:border-rose-500/30 border-rose-100'
+                          } border`}
                         >
                           {alert.status}
                         </span>
@@ -288,7 +288,7 @@ export default function HomepageDashboard({ searchQuery = '' }) {
                           <button
                             onClick={() => handleResolveAlert(alert.id)}
                             disabled={isResolving}
-                            className="px-3 py-1.5 text-xs border border-slate-300 rounded hover:bg-slate-100 text-slate-700 disabled:opacity-50 transition"
+                            className="px-3 py-1.5 text-xs border border-slate-300 rounded hover:bg-slate-100 text-slate-700 disabled:opacity-50 transition dark:border-white/10 dark:hover:bg-white/[0.03] dark:text-slate-300"
                           >
                             {isResolving ? 'Resolving...' : 'Resolve'}
                           </button>

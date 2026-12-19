@@ -62,31 +62,31 @@ export default function AddEndpointPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-slate-50 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100">
       <div className="ml-[10px] mr-[10px] pt-6 pb-10 space-y-6">
-        <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+        <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden dark:bg-[#111827] dark:border-white/10">
+          <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between dark:border-white/10 dark:bg-[#111827]/50">
             <div>
-              <h1 className="text-lg font-semibold text-slate-900">Register New API Endpoint</h1>
+              <h1 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Register New API Endpoint</h1>
             </div>
-            <Link to="/" className="text-sm text-indigo-600 hover:text-indigo-700 underline hover:no-underline">
+            <Link to="/" className="text-sm text-indigo-600 hover:text-indigo-700 underline hover:no-underline dark:text-indigo-400 dark:hover:text-indigo-300">
               ← Back to Dashboard
             </Link>
           </div>
           <div className="p-6">
             {error && (
-              <div className="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+              <div className="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm dark:bg-rose-900/20 dark:border-rose-500/30 dark:text-rose-400">
                 {error}
               </div>
             )}
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
                 <div className="md:col-span-3">
-                  <label className="block text-sm font-medium text-slate-700 mb-1">HTTP Method</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1 dark:text-slate-300">HTTP Method</label>
                   <select
                     value={method}
                     onChange={(e) => setMethod(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-transparent transition"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-transparent transition dark:border-white/10 dark:bg-[#0F172A] dark:text-slate-100 dark:focus:ring-indigo-500/30"
                   >
                     <option value="GET">GET</option>
                     <option value="POST">POST</option>
@@ -97,13 +97,13 @@ export default function AddEndpointPage() {
                   </select>
                 </div>
                 <div className="md:col-span-9">
-                  <label className="block text-sm font-medium text-slate-700 mb-1">Endpoint URL</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1 dark:text-slate-300">Endpoint URL</label>
                   <input
                     type="text"
                     value={url}
                     onChange={(e) => setUrl(e.target.value)}
                     placeholder="https://api.example.com/v1/users"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-transparent transition"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-transparent transition dark:border-white/10 dark:bg-[#0F172A] dark:text-slate-100 dark:placeholder-slate-500 dark:focus:ring-indigo-500/30"
                   />
                 </div>
               </div>
@@ -112,11 +112,11 @@ export default function AddEndpointPage() {
                   <button
                     type="button"
                     onClick={addHeader}
-                    className="text-xs px-2 py-1 border border-slate-300 rounded hover:bg-slate-100 text-slate-700 transition"
+                    className="text-xs px-2 py-1 border border-slate-300 rounded hover:bg-slate-100 text-slate-700 transition dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/[0.03]"
                   >
                     + Add Header
                   </button>
-                  <span className="text-xs text-slate-500">Optional headers like Authorization or x-api-key</span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400">Optional headers like Authorization or x-api-key</span>
                 </div>
                 <div className="space-y-2">
                   {headers.map((h, i) => (
@@ -130,7 +130,7 @@ export default function AddEndpointPage() {
                           setHeaders(next);
                         }}
                         placeholder="Key"
-                        className="flex-1 px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-transparent transition"
+                        className="flex-1 px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-transparent transition dark:border-white/10 dark:bg-[#0F172A] dark:text-slate-100 dark:placeholder-slate-500 dark:focus:ring-indigo-500/30"
                       />
                       <input
                         type="text"
@@ -141,12 +141,12 @@ export default function AddEndpointPage() {
                           setHeaders(next);
                         }}
                         placeholder="Value"
-                        className="flex-1 px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-transparent transition"
+                        className="flex-1 px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-transparent transition dark:border-white/10 dark:bg-[#0F172A] dark:text-slate-100 dark:placeholder-slate-500 dark:focus:ring-indigo-500/30"
                       />
                       <button
                         type="button"
                         onClick={() => removeHeader(i)}
-                        className="px-2 py-2 text-slate-400 hover:text-red-600 hover:bg-red-50 transition"
+                        className="px-2 py-2 text-slate-400 hover:text-red-600 hover:bg-red-50 transition dark:text-slate-500 dark:hover:text-red-400 dark:hover:bg-rose-900/20"
                         aria-label="Remove header"
                       >
                         ×
@@ -156,23 +156,23 @@ export default function AddEndpointPage() {
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Request Body (Optional)</label>
+                <label className="block text-sm font-medium text-slate-700 mb-1 dark:text-slate-300">Request Body (Optional)</label>
                 <textarea
                   value={body}
                   onChange={(e) => setBody(e.target.value)}
                   placeholder='{"key": "value"}'
                   rows={4}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-transparent transition"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-transparent transition dark:border-white/10 dark:bg-[#0F172A] dark:text-slate-100 dark:placeholder-slate-500 dark:focus:ring-indigo-500/30"
                 />
                 <p className="text-xs text-slate-500 mt-1">For POST/PUT requests</p>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">Polling Interval</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1 dark:text-slate-300">Polling Interval</label>
                   <select
                     value={interval}
                     onChange={(e) => setInterval(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-transparent transition"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-transparent transition dark:border-white/10 dark:bg-[#0F172A] dark:text-slate-100 dark:focus:ring-indigo-500/30"
                   >
                     <option value="30s">30s</option>
                     <option value="1m">1m</option>
@@ -182,27 +182,27 @@ export default function AddEndpointPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">Alert Email</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1 dark:text-slate-300">Alert Email</label>
                   <input
                     type="email"
                     value={alertEmail}
                     onChange={(e) => setAlertEmail(e.target.value)}
                     placeholder="dev@company.com"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-transparent transition"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-transparent transition dark:border-white/10 dark:bg-[#0F172A] dark:text-slate-100 dark:placeholder-slate-500 dark:focus:ring-indigo-500/30"
                   />
                 </div>
               </div>
-              <div className="flex justify-end gap-3 pt-4 border-t border-slate-200">
+              <div className="flex justify-end gap-3 pt-4 border-t border-slate-200 dark:border-white/10">
                 <Link
                   to="/"
-                  className="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-200 transition"
+                  className="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-200 transition dark:text-slate-400 dark:hover:bg-white/[0.05]"
                 >
                   Cancel
                 </Link>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 shadow-sm shadow-indigo-500/30 transition"
+                  className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 shadow-sm shadow-indigo-500/30 transition dark:hover:bg-indigo-600/90"
                 >
                   {submitting ? 'Saving...' : 'Save Endpoint'}
                 </button>

@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* Global theme tokens */
 :root {
   --accent: #2563eb;
@@ -9,6 +11,26 @@
   --text-h: #1e293b;
   --social-bg: #f1f5f9;
   --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+
+  /* Light mode surface tokens */
+  --page-bg: #ffffff;
+  --card-bg: #ffffff;
+  --card-border: #e2e8f0;
+  --input-bg: #ffffff;
+  --input-border: #e2e8f0;
+  --json-bg: #f1f5f9;
+  --muted-text: #64748b;
+}
+
+.dark {
+  /* Dark mode surface tokens */
+  --page-bg: #0B0F17;
+  --card-bg: #111827;
+  --card-border: rgba(255, 255, 255, 0.1);
+  --input-bg: #0F172A;
+  --input-border: rgba(255, 255, 255, 0.1);
+  --json-bg: #090D16;
+  --muted-text: #94a3b8;
 }
 
 /* Custom animations */

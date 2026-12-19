@@ -128,46 +128,46 @@ export default function EndpointDetailPage() {
   const history = Array.isArray(detail.recentHistory) ? detail.recentHistory : [];
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-slate-50 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100">
       <div className="ml-[10px] mr-[10px] pt-6 pb-10 space-y-6">
         {actionError && (
-          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm dark:bg-rose-900/20 dark:border-rose-500/30 dark:text-rose-400">
             {actionError}
           </div>
         )}
 
         {/* Endpoint header card */}
-        <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden dark:bg-[#111827] dark:border-white/10">
+          <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex flex-col md:flex-row md:items-center justify-between gap-3 dark:border-white/10 dark:bg-[#111827]/50">
             <div>
-              <h1 className="text-lg font-semibold text-slate-900">Endpoint Detail</h1>
-              <p className="text-sm text-slate-500">
+              <h1 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Endpoint Detail</h1>
+              <p className="text-sm text-slate-500 dark:text-slate-400">
                 Schema drift monitoring for endpoint <span className="font-medium">#{detail.endpointId}</span>
               </p>
             </div>
-            <Link to="/" className="text-sm text-indigo-600 hover:text-indigo-700 underline hover:no-underline">
+            <Link to="/" className="text-sm text-indigo-600 hover:text-indigo-700 underline hover:no-underline dark:text-indigo-400 dark:hover:text-indigo-300">
               ← Back to Dashboard
             </Link>
           </div>
           <div className="p-6 grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div className="bg-slate-50 rounded-lg p-3">
-              <p className="text-xs text-slate-500 uppercase tracking-wider">Method</p>
-              <p className="font-medium text-slate-900">{detail.httpMethod}</p>
+            <div className="bg-slate-50 rounded-lg p-3 dark:bg-[#0F172A]">
+              <p className="text-xs text-slate-500 uppercase tracking-wider dark:text-slate-400">Method</p>
+              <p className="font-medium text-slate-900 dark:text-slate-100">{detail.httpMethod}</p>
             </div>
-            <div className="bg-slate-50 rounded-lg p-3">
-              <p className="text-xs text-slate-500 uppercase tracking-wider">URL</p>
-              <p className="font-medium text-slate-900 break-all">{detail.endpointUrl}</p>
+            <div className="bg-slate-50 rounded-lg p-3 dark:bg-[#0F172A]">
+              <p className="text-xs text-slate-500 uppercase tracking-wider dark:text-slate-400">URL</p>
+              <p className="font-medium text-slate-900 dark:text-slate-100 break-all">{detail.endpointUrl}</p>
             </div>
-            <div className="bg-slate-50 rounded-lg p-3">
-              <p className="text-xs text-slate-500 uppercase tracking-wider">Last Checked</p>
-              <p className="font-medium text-slate-900">{formatDateTime(detail.lastCheckedAt)}</p>
+            <div className="bg-slate-50 rounded-lg p-3 dark:bg-[#0F172A]">
+              <p className="text-xs text-slate-500 uppercase tracking-wider dark:text-slate-400">Last Checked</p>
+              <p className="font-medium text-slate-900 dark:text-slate-100">{formatDateTime(detail.lastCheckedAt)}</p>
             </div>
-            <div className={`${isHealthy ? 'bg-green-50' : 'bg-red-50'} rounded-lg p-3 flex items-center gap-2`}>
+            <div className={`${isHealthy ? 'bg-green-50 dark:bg-emerald-900/20' : 'bg-red-50 dark:bg-rose-900/20'} rounded-lg p-3 flex items-center gap-2`}>
               <span
                 className={`w-2 h-2 rounded-full ${isHealthy ? 'bg-green-500' : 'bg-red-500'}`}
                 aria-label={detail.status}
               />
-              <span className={`text-xs font-medium uppercase tracking-wide ${isHealthy ? 'text-green-800' : 'text-red-800'}`}>
+              <span className={`text-xs font-medium uppercase tracking-wide ${isHealthy ? 'text-green-800 dark:text-emerald-400' : 'text-red-800 dark:text-rose-400'}`}>
                 {isHealthy ? 'Healthy' : 'Drift Detected'}
               </span>
             </div>
@@ -178,14 +178,14 @@ export default function EndpointDetailPage() {
           <button
             onClick={handleRunCheck}
             disabled={checking || accepting}
-            className="px-4 py-2 rounded-lg text-sm font-medium border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-50 transition"
+            className="px-4 py-2 rounded-lg text-sm font-medium border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-50 transition dark:border-white/10 dark:bg-[#111827] dark:text-slate-300 dark:hover:bg-white/[0.05]"
           >
             {checking ? 'Running Check...' : 'Run Check Now'}
           </button>
           <button
             onClick={handleAcceptBaseline}
             disabled={accepting || checking || !detail.latestPayloadJson}
-            className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 shadow-sm shadow-indigo-500/30 transition"
+            className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 shadow-sm shadow-indigo-500/30 transition dark:hover:bg-indigo-600/90"
           >
             {accepting ? 'Accepting...' : 'Accept New Baseline'}
           </button>
@@ -193,25 +193,25 @@ export default function EndpointDetailPage() {
 
         {/* Drift Summary (What Broke) alert card */}
         {(!isHealthy || driftItems.length > 0) && (
-          <div className="bg-white border border-red-100 rounded-lg shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-red-100 bg-red-50 flex items-start gap-3">
-              <div className="w-6 h-6 rounded-full bg-red-100 flex items-center justify-center shrink-0">
-                <span className="text-[10px] font-bold text-red-700">!</span>
+          <div className="bg-white border border-red-100 rounded-lg shadow-sm overflow-hidden dark:bg-[#111827] dark:border-white/10">
+            <div className="px-6 py-4 border-b border-red-100 bg-red-50 flex items-start gap-3 dark:border-white/10 dark:bg-[#111827]/50">
+              <div className="w-6 h-6 rounded-full bg-red-100 dark:bg-rose-900/30 flex items-center justify-center shrink-0">
+                <span className="text-[10px] font-bold text-red-700 dark:text-rose-400">!</span>
               </div>
               <div>
-                <h3 className="text-sm font-semibold text-slate-900">Drift Summary</h3>
-                <p className="text-xs text-red-700 mt-1">What Broke — schema mismatches vs. accepted baseline</p>
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Drift Summary</h3>
+                <p className="text-xs text-red-700 dark:text-rose-400 mt-1">What Broke — schema mismatches vs. accepted baseline</p>
               </div>
             </div>
             <div className="p-6 space-y-3">
               {driftItems.length > 0 ? (
-                <ul className="list-disc list-inside space-y-2 text-sm text-slate-700">
+                <ul className="list-disc list-inside space-y-2 text-sm text-slate-700 dark:text-slate-300">
                   {driftItems.map((item, idx) => (
                     <li key={idx}>{item}</li>
                   ))}
                 </ul>
               ) : (
-                <p className="text-sm text-slate-600">Schema drift detected. Review the baseline vs. latest payload below.</p>
+                <p className="text-sm text-slate-600 dark:text-slate-400">Schema drift detected. Review the baseline vs. latest payload below.</p>
               )}
             </div>
           </div>
@@ -219,61 +219,61 @@ export default function EndpointDetailPage() {
 
         {/* JSON comparison: Expected Baseline Schema vs Latest Response Payload */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden flex flex-col">
-            <div className="px-6 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-slate-900">Expected Baseline Schema</h3>
-              <span className="text-[10px] font-medium text-slate-400 uppercase tracking-wider">application/json</span>
+          <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden flex flex-col dark:bg-[#090D16] dark:border-white/10">
+            <div className="px-6 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between dark:border-white/10 dark:bg-[#111827]/50">
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Expected Baseline Schema</h3>
+              <span className="text-[10px] font-medium text-slate-400 uppercase tracking-wider dark:text-slate-500">application/json</span>
             </div>
-            <pre className="p-6 overflow-auto font-mono text-xs text-slate-500 bg-slate-50 max-h-96">
+            <pre className="p-6 overflow-auto font-mono text-xs text-slate-500 dark:text-slate-300 bg-[#090D16] max-h-96">
               {formatJson(detail.baselineSchemaJson)}
             </pre>
           </div>
-          <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden flex flex-col">
-            <div className="px-6 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-slate-900">Latest Response Payload</h3>
-              <span className="text-[10px] font-medium text-slate-400 uppercase tracking-wider">application/json</span>
+          <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden flex flex-col dark:bg-[#090D16] dark:border-white/10">
+            <div className="px-6 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between dark:border-white/10 dark:bg-[#111827]/50">
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Latest Response Payload</h3>
+              <span className="text-[10px] font-medium text-slate-400 uppercase tracking-wider dark:text-slate-500">application/json</span>
             </div>
-            <pre className="p-6 overflow-auto font-mono text-xs text-slate-500 bg-slate-50 max-h-96">
+            <pre className="p-6 overflow-auto font-mono text-xs text-slate-500 dark:text-slate-300 bg-[#090D16] max-h-96">
               {formatJson(detail.latestPayloadJson)}
             </pre>
           </div>
         </div>
 
         {/* Recent Check History table */}
-        <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-200 bg-slate-50">
-            <h3 className="text-sm font-semibold text-slate-900">Recent Check History</h3>
+        <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden dark:bg-[#111827] dark:border-white/10">
+          <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-[#111827]/50">
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Recent Check History</h3>
           </div>
           <div className="overflow-x-auto p-4">
             {history.length === 0 ? (
-              <div className="p-6 text-center text-slate-500 text-sm">No checks recorded yet.</div>
+              <div className="p-6 text-center text-slate-500 text-sm dark:text-slate-400">No checks recorded yet.</div>
             ) : (
               <table className="w-full text-left border-collapse text-sm">
-                <thead className="bg-slate-50 border-b border-slate-200">
+                <thead className="bg-slate-50 border-b border-slate-200 dark:bg-[#111827]/50 dark:border-white/10">
                   <tr>
-                    <th className="px-4 py-3 font-medium text-slate-600">Timestamp</th>
-                    <th className="px-4 py-3 font-medium text-slate-600 text-right">HTTP Status</th>
-                    <th className="px-4 py-3 font-medium text-slate-600 text-right">Latency</th>
-                    <th className="px-4 py-3 font-medium text-slate-600 text-right">Schema Result</th>
+                    <th className="px-4 py-3 font-medium text-slate-600 dark:text-slate-400">Timestamp</th>
+                    <th className="px-4 py-3 font-medium text-slate-600 dark:text-slate-400 text-right">HTTP Status</th>
+                    <th className="px-4 py-3 font-medium text-slate-600 dark:text-slate-400 text-right">Latency</th>
+                    <th className="px-4 py-3 font-medium text-slate-600 dark:text-slate-400 text-right">Schema Result</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200">
+                <tbody className="divide-y divide-slate-200 dark:divide-white/10">
                   {history.map((check) => {
                     const badgeClass =
                       check.schemaResult === 'HEALTHY'
-                        ? 'bg-green-100 text-green-700'
+                        ? 'bg-green-100 text-green-700 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-emerald-500/30 border-emerald-100'
                         : check.schemaResult === 'ERROR'
-                          ? 'bg-amber-100 text-amber-700'
-                          : 'bg-red-100 text-red-700';
+                          ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/15 dark:text-amber-400 dark:border-amber-500/30 border-amber-100'
+                          : 'bg-red-100 text-red-700 dark:bg-rose-500/15 dark:text-rose-400 dark:border-rose-500/30 border-rose-100';
                     return (
-                      <tr key={check.id} className="hover:bg-slate-50 transition">
-                        <td className="px-4 py-3 text-slate-700">{formatDateTime(check.checkedAt)}</td>
-                        <td className="px-4 py-3 text-slate-700 text-right">{check.httpStatus ?? '—'}</td>
-                        <td className="px-4 py-3 text-slate-700 text-right">
+                      <tr key={check.id} className="hover:bg-slate-50 transition dark:hover:bg-white/[0.03]">
+                        <td className="px-4 py-3 text-slate-700 dark:text-slate-300">{formatDateTime(check.checkedAt)}</td>
+                        <td className="px-4 py-3 text-slate-700 dark:text-slate-300 text-right">{check.httpStatus ?? '—'}</td>
+                        <td className="px-4 py-3 text-slate-700 dark:text-slate-300 text-right">
                           {check.latencyMs != null ? `${check.latencyMs}ms` : '—'}
                         </td>
                         <td className="px-4 py-3 text-right">
-                          <span className={`px-2 py-1 rounded-full text-xs font-medium ${badgeClass}`}>
+                          <span className={`px-2 py-1 rounded-full text-xs font-medium border ${badgeClass}`}>
                             {check.schemaResult}
                           </span>
                         </td>
