@@ -12,8 +12,8 @@
   --social-bg: #f1f5f9;
   --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
 
-  /* Light mode surface tokens (Aurora / Vercel clean SaaS) */
-  --page-bg: #F8FAFC;
+  /* Light mode surface tokens (Mist Blue Developer Dashboard) */
+  --page-bg: #F1F5F9;
   --card-bg: #ffffff;
   --card-border: #e2e8f0;
   --input-bg: #ffffff;
@@ -33,9 +33,15 @@
   --muted-text: #94a3b8;
 }
 
+/* Mist blue gradient mesh for light mode canvas */
+.mist-mesh {
+  background: #F1F5F9;
+  background-image: radial-gradient(circle at 50% 0%, rgba(148, 163, 184, 0.15), transparent 50%);
+}
+
 /* Gradient text for brand mark */
 .bg-gradient-text {
-  background: linear-gradient(to right, #4f46e5, #a855f7);
+  background: linear-gradient(to right, #4f46e5, #4f46e5);
   background-clip: text;
   color: transparent;
 }
@@ -43,6 +49,11 @@
   background: linear-gradient(to right, #818cf8, #c084fc);
   background-clip: text;
   color: transparent;
+}
+
+/* Sparkline area gradient */
+.sparkline-gradient {
+  background: linear-gradient(to bottom, rgba(99, 102, 241, 0.15), transparent);
 }
 
 /* Typography: Inter for sans, JetBrains Mono for mono */

@@ -62,12 +62,12 @@ export default function AddEndpointPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#090D16] dark:bg-[radial-gradient(ellipse_at_top,_rgba(99,102,241,0.12),_transparent_60%)] text-slate-900 dark:text-slate-100">
-      <div className="w-full max-w-[1800px] mx-auto px-6 lg:px-8 pt-6 pb-10 space-y-6">
-        <div className="bg-white border border-slate-200/80 rounded-lg shadow-sm overflow-hidden dark:bg-[#111827]/90 dark:border-white/10 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.03)]">
-          <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between dark:border-white/10 dark:bg-[#111827]/50">
+    <div className="min-h-screen w-full mist-mesh dark:bg-[#090D16] text-slate-900 dark:text-slate-100">
+      <div className="w-full max-w-[1600px] mx-auto px-6 lg:px-8 pt-6 pb-10 space-y-6">
+        <div className="bg-white border border-slate-200/80 shadow-sm shadow-slate-100/50 rounded-xl overflow-hidden dark:bg-[#111827]/90 dark:border-white/10 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.03)]">
+          <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/80 flex items-center justify-between dark:border-white/10 dark:bg-[#111827]/50">
             <div>
-              <h1 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Register New API Endpoint</h1>
+              <h1 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100">Register New API Endpoint</h1>
             </div>
             <Link to="/" className="text-sm text-indigo-600 hover:text-indigo-700 underline hover:no-underline dark:text-indigo-400 dark:hover:text-indigo-300">
               ← Back to Dashboard
@@ -202,7 +202,7 @@ export default function AddEndpointPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 shadow-sm shadow-indigo-500/30 transition dark:bg-indigo-500 dark:hover:bg-indigo-400"
+                  className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 shadow-sm shadow-indigo-200 transition"
                 >
                   {submitting ? 'Saving...' : 'Save Endpoint'}
                 </button>

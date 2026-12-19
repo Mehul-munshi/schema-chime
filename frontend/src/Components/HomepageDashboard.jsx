@@ -123,7 +123,7 @@ export default function HomepageDashboard({ searchQuery = '' }) {
   const unresolvedAlerts = alerts.filter((a) => a.status === 'UNRESOLVED');
 
   return (
-    <main className="w-full max-w-[1800px] mx-auto px-6 lg:px-8 pt-6 pb-10 space-y-6 min-h-screen bg-[#F8FAFC] dark:bg-[#090D16] dark:bg-[radial-gradient(ellipse_at_top,_rgba(99,102,241,0.12),_transparent_60%)] text-slate-900 dark:text-slate-100">
+    <main className="w-full max-w-[1600px] mx-auto px-6 lg:px-8 pt-6 pb-10 space-y-6 min-h-screen mist-mesh dark:bg-[#090D16] text-slate-900 dark:text-slate-100">
       {(error || actionError) && (
         <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm flex items-center justify-between gap-4 dark:bg-rose-900/20 dark:border-rose-500/30 dark:text-rose-400">
           <span>{error || actionError}</span>
@@ -139,27 +139,47 @@ export default function HomepageDashboard({ searchQuery = '' }) {
       )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
-        <div className="border-t-2 border-indigo-500 bg-white border border-slate-200/80 rounded-lg shadow-sm p-4 flex flex-col justify-between dark:bg-[#111827]/90 dark:border-white/10 dark:border-indigo-400 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.03)] transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md">
-          <h3 className="text-xs font-medium tracking-wider text-slate-500 dark:text-slate-400 uppercase">Monitored Endpoints</h3>
-          <p className="text-2xl font-bold tracking-tight font-mono tabular-nums text-indigo-600 dark:text-indigo-400">{loading ? '—' : endpoints.length}</p>
+        <div className="bg-gradient-to-br from-indigo-50/80 to-white border border-indigo-100 border-t-4 border-t-indigo-500 shadow-sm shadow-indigo-100/30 rounded-xl p-5 flex flex-col justify-between transition-all duration-150 hover:-translate-y-0.5 hover:shadow-indigo-200/40">
+          <div className="flex items-end justify-between gap-3">
+            <div>
+              <h3 className="text-xs font-medium tracking-wider text-indigo-600 uppercase">Monitored Endpoints</h3>
+              <p className="text-3xl font-bold tracking-tight font-mono tabular-nums text-indigo-600">{loading ? '—' : endpoints.length}</p>
+            </div>
+            <div className="w-2 h-2 rounded-full bg-indigo-400 animate-pulse" />
+          </div>
         </div>
-        <div className="border-t-2 border-emerald-500 bg-white border border-slate-200/80 rounded-lg shadow-sm p-4 flex flex-col justify-between dark:bg-[#111827]/90 dark:border-white/10 dark:border-emerald-400 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.03)] transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md">
-          <h3 className="text-xs font-medium tracking-wider text-slate-500 dark:text-slate-400 uppercase">Schema Healthy</h3>
-          <p className="text-2xl font-bold tracking-tight font-mono tabular-nums text-green-600 dark:text-green-400">{loading ? '—' : healthyCount}</p>
+        <div className="bg-gradient-to-br from-emerald-50/80 to-white border border-emerald-100 border-t-4 border-t-emerald-500 shadow-sm shadow-emerald-100/30 rounded-xl p-5 flex flex-col justify-between transition-all duration-150 hover:-translate-y-0.5 hover:shadow-emerald-200/40">
+          <div className="flex items-end justify-between gap-3">
+            <div>
+              <h3 className="text-xs font-medium tracking-wider text-emerald-600 uppercase">Schema Healthy</h3>
+              <p className="text-3xl font-bold tracking-tight font-mono tabular-nums text-emerald-600">{loading ? '—' : healthyCount}</p>
+            </div>
+            <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+          </div>
         </div>
-        <div className="border-t-2 border-rose-500 bg-white border border-slate-200/80 rounded-lg shadow-sm p-4 flex flex-col justify-between dark:bg-[#111827]/90 dark:border-white/10 dark:border-rose-400 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.03)] transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md">
-          <h3 className="text-xs font-medium tracking-wider text-slate-500 dark:text-slate-400 uppercase">Drift Detected</h3>
-          <p className="text-2xl font-bold tracking-tight font-mono tabular-nums text-red-600 dark:text-red-400">{loading ? '—' : driftCount}</p>
+        <div className="bg-gradient-to-br from-rose-50/80 to-white border border-rose-100 border-t-4 border-t-rose-500 shadow-sm shadow-rose-100/30 rounded-xl p-5 flex flex-col justify-between transition-all duration-150 hover:-translate-y-0.5 hover:shadow-rose-200/40">
+          <div className="flex items-end justify-between gap-3">
+            <div>
+              <h3 className="text-xs font-medium tracking-wider text-rose-600 uppercase">Drift Detected</h3>
+              <p className="text-3xl font-bold tracking-tight font-mono tabular-nums text-rose-600">{loading ? '—' : driftCount}</p>
+            </div>
+            <div className="w-2 h-2 rounded-full bg-rose-400 animate-pulse" />
+          </div>
         </div>
-        <div className="border-t-2 border-amber-500 bg-white border border-slate-200/80 rounded-lg shadow-sm p-4 flex flex-col justify-between dark:bg-[#111827]/90 dark:border-white/10 dark:border-amber-400 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.03)] transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md">
-          <h3 className="text-xs font-medium tracking-wider text-slate-500 dark:text-slate-400 uppercase">Unresolved Alerts</h3>
-          <p className="text-2xl font-bold tracking-tight font-mono tabular-nums text-amber-600 dark:text-amber-400">{loading ? '—' : unresolvedAlerts.length}</p>
+        <div className="bg-gradient-to-br from-amber-50/80 to-white border border-amber-100 border-t-4 border-t-amber-500 shadow-sm shadow-amber-100/30 rounded-xl p-5 flex flex-col justify-between transition-all duration-150 hover:-translate-y-0.5 hover:shadow-amber-200/40">
+          <div className="flex items-end justify-between gap-3">
+            <div>
+              <h3 className="text-xs font-medium tracking-wider text-amber-600 uppercase">Unresolved Alerts</h3>
+              <p className="text-3xl font-bold tracking-tight font-mono tabular-nums text-amber-600">{loading ? '—' : unresolvedAlerts.length}</p>
+            </div>
+            <div className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+          </div>
         </div>
       </div>
 
-      <div className="bg-white border border-slate-200/80 rounded-lg shadow-sm overflow-hidden dark:bg-[#111827]/90 dark:border-white/10 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.03)]">
-        <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between dark:border-white/10 dark:bg-[#111827]/50">
-          <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100">Monitored Endpoints Table</h2>
+      <div className="bg-white border border-slate-200/80 shadow-sm shadow-slate-100/50 rounded-xl overflow-hidden">
+        <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/80 flex items-center justify-between dark:border-white/10 dark:bg-[#111827]/50">
+          <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100">Monitored Endpoints Table</h2>
           <div className="flex items-center gap-3">
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
               {filteredEndpoints.length} endpoint{filteredEndpoints.length !== 1 ? 's' : ''}
@@ -175,23 +195,25 @@ export default function HomepageDashboard({ searchQuery = '' }) {
         </div>
         <div className="overflow-x-auto p-4">
           {loading ? (
-            <div className="p-8 text-center text-slate-500 text-sm dark:text-slate-400">Loading monitored endpoints...</div>
+            <div className="p-8 text-center text-slate-500 text-sm dark:text-slate-400 bg-slate-50 rounded-xl border border-slate-100">
+              Loading monitored endpoints...
+            </div>
           ) : filteredEndpoints.length === 0 ? (
-            <div className="p-8 text-center text-slate-500 text-sm dark:text-slate-400">
+            <div className="p-8 text-center text-slate-500 text-sm dark:text-slate-400 bg-slate-50 rounded-xl border border-slate-100">
               {endpoints.length === 0
                 ? 'No endpoints registered yet. Click "Add API Endpoint" to get started.'
                 : 'No endpoints found matching your search.'}
             </div>
           ) : (
             <table className="w-full text-left border-collapse text-sm">
-              <thead className="bg-slate-50 border-b border-slate-200 dark:bg-[#111827]/50 dark:border-white/10">
+              <thead className="bg-slate-50 text-slate-500 border-b border-slate-100">
                 <tr>
-                  <th className="px-4 py-3 text-xs font-medium tracking-wider text-slate-600 dark:text-slate-400 uppercase">Method</th>
-                  <th className="px-4 py-3 text-xs font-medium tracking-wider text-slate-600 dark:text-slate-400 uppercase">Endpoint URL</th>
-                  <th className="px-4 py-3 text-xs font-medium tracking-wider text-slate-600 dark:text-slate-400 uppercase">Schema Status</th>
-                  <th className="px-4 py-3 text-xs font-medium tracking-wider text-slate-600 dark:text-slate-400 uppercase">Interval</th>
-                  <th className="px-4 py-3 text-xs font-medium tracking-wider text-slate-600 dark:text-slate-400 uppercase">Last Checked</th>
-                  <th className="px-4 py-3 text-xs font-medium tracking-wider text-slate-600 dark:text-slate-400 text-right uppercase">Actions</th>
+                  <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase text-slate-500">Method</th>
+                  <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase text-slate-500">Endpoint URL</th>
+                  <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase text-slate-500">Schema Status</th>
+                  <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase text-slate-500">Interval</th>
+                  <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase text-slate-500">Last Checked</th>
+                  <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase text-slate-500 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-white/10">
@@ -251,28 +273,28 @@ export default function HomepageDashboard({ searchQuery = '' }) {
           )}
         </div>
       </div>
-      <div className="bg-white border border-slate-200/80 rounded-lg shadow-sm overflow-hidden dark:bg-[#111827]/90 dark:border-white/10 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.03)]">
-        <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between dark:border-white/10 dark:bg-[#111827]/50">
-          <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100">Drift Alerts</h2>
+      <div className="bg-white border border-slate-200/80 shadow-sm shadow-slate-100/50 rounded-xl overflow-hidden">
+        <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/80 flex items-center justify-between dark:border-white/10 dark:bg-[#111827]/50">
+          <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100">Drift Alerts</h2>
           <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
             {alerts.length} alert{alerts.length !== 1 ? 's' : ''}
           </span>
         </div>
         <div className="overflow-x-auto p-4">
           {loading ? (
-            <div className="p-6 text-center text-slate-500 text-sm dark:text-slate-400">Loading alerts...</div>
+            <div className="p-6 text-center text-slate-500 text-sm dark:text-slate-400 bg-slate-50 rounded-xl border border-slate-100">Loading alerts...</div>
           ) : alerts.length === 0 ? (
-            <div className="p-6 text-center text-slate-500 text-sm dark:text-slate-400">No drift alerts recorded.</div>
+            <div className="p-6 text-center text-slate-500 text-sm dark:text-slate-400 bg-slate-50 rounded-xl border border-slate-100">No drift alerts recorded.</div>
           ) : (
             <table className="w-full text-left border-collapse text-sm">
-              <thead className="bg-slate-50 border-b border-slate-200 dark:bg-[#111827]/50 dark:border-white/10">
+              <thead className="bg-slate-50 text-slate-500 border-b border-slate-100">
                 <tr>
-                  <th className="px-4 py-3 text-xs font-medium tracking-wider text-slate-600 dark:text-slate-400 uppercase">Endpoint</th>
-                  <th className="px-4 py-3 text-xs font-medium tracking-wider text-slate-600 dark:text-slate-400 uppercase">Breaking Changes</th>
-                  <th className="px-4 py-3 text-xs font-medium tracking-wider text-slate-600 dark:text-slate-400 uppercase">Detected At</th>
-                  <th className="px-4 py-3 text-xs font-medium tracking-wider text-slate-600 dark:text-slate-400 uppercase">Email</th>
-                  <th className="px-4 py-3 text-xs font-medium tracking-wider text-slate-600 dark:text-slate-400 uppercase">Status</th>
-                  <th className="px-4 py-3 text-xs font-medium tracking-wider text-slate-600 dark:text-slate-400 text-right uppercase">Action</th>
+                  <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase text-slate-500">Endpoint</th>
+                  <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase text-slate-500">Breaking Changes</th>
+                  <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase text-slate-500">Detected At</th>
+                  <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase text-slate-500">Email</th>
+                  <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase text-slate-500">Status</th>
+                  <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase text-slate-500 text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-white/10">
