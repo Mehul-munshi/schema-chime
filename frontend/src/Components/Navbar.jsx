@@ -17,8 +17,9 @@ export default function Navbar({ searchQuery, setSearchQuery }) {
   const { theme, toggleTheme } = useTheme();
 
   return (
-    <header className="sticky top-0 z-30 flex items-center justify-between px-6 py-4 bg-white/80 dark:bg-[#0B0F17]/80 border-b border-slate-200/80 dark:border-white/10 backdrop-blur-md">
-      <div className="flex items-center gap-2">
+    <header className="w-full sticky top-0 z-30 flex items-center justify-between px-6 py-4 bg-white/80 dark:bg-[#0B0F17]/80 border-b border-slate-200/80 dark:border-white/10 backdrop-blur-md">
+      <div className="max-w-7xl mx-auto px-6 lg:px-8">
+        <div className="flex items-center gap-2">
         <span className="font-sans text-[27px] font-bold tracking-tight text-slate-900 dark:text-slate-100">Schema</span>
         <span className="font-sans text-[27px] font-bold tracking-tight text-indigo-600 dark:text-indigo-400">Chime</span>
         <span className="animate-live-pulse inline-block w-2 h-2 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)] ml-2 translate-y-[4px]" aria-label="Live" />
@@ -53,6 +54,7 @@ export default function Navbar({ searchQuery, setSearchQuery }) {
           </svg>
           Add API Endpoint
         </Link>
+      </div>
       </div>
     </header>
   );
