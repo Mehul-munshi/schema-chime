@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { login, register, runGuestCheck } from '../api';
+import { runGuestCheck } from '../api';
+import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../theme/ThemeContext';
 
 const SUN_SVG = (
@@ -18,12 +19,14 @@ const MOON_SVG = (
 export default function AuthPage() {
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
+  const { login, register } = useAuth();
   const [mode, setMode] = useState('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
   const [formErrors, setFormErrors] = useState({});
 
   const [guestUrl, setGuestUrl] = useState('');
@@ -117,14 +120,21 @@ export default function AuthPage() {
     try {
       if (mode === 'login') {
         await login(email, password);
+        navigate('/');
       } else {
         await register(fullName, email, password);
+        setMode('login');
+        setSuccessMessage('Account created! Please sign in.');
+        setPassword('');
+        setFormErrors({});
       }
-      navigate('/');
     } catch (err) {
       setError(err.message || 'An error occurred');
     } finally {
       setLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen w-full bg-[#F1F5F9] dark:bg-[#090D16] dark:bg-[radial-gradient(ellipse_at_top,_rgba(99,102,241,0.12),_transparent_60%)] text-slate-900 dark:text-slate-100 flex items-center justify-center px-4">
       <div className="max-w-md w-full">
@@ -151,6 +161,12 @@ export default function AuthPage() {
               ? 'Sign in to your Schema Chime account'
               : 'Join us to start monitoring your endpoints'}
           </p>
+
+          {successMessage && (
+            <div className="mb-4 bg-blue-50 border border-blue-200 text-blue-700 px-4 py-3 rounded-lg text-sm dark:bg-blue-900/20 dark:border-blue-500/30 dark:text-blue-400">
+              {successMessage}
+            </div>
+          )}
 
           {error && (
             <div className="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm dark:bg-rose-900/20 dark:border-rose-500/30 dark:text-rose-400">
@@ -239,6 +255,7 @@ export default function AuthPage() {
               type="button"
               onClick={() => {
                 setFormErrors({});
+                setSuccessMessage('');
                 setMode(mode === 'login' ? 'register' : 'login');
               }}
               className="ml-1 text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300 font-medium underline underline-offset-2"
@@ -362,5 +379,3 @@ export default function AuthPage() {
     </div>
   );
 }
-    }
-  };

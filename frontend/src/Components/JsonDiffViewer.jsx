@@ -9,6 +9,19 @@ function parseJsonSafe(raw) {
   }
 }
 
+// Stable stringify that sorts keys recursively for deterministic comparison
+function stableStringify(value) {
+  if (value === null) return 'null';
+  if (typeof value === 'boolean' || typeof value === 'number') return String(value);
+  if (typeof value === 'string') return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`;
+  if (typeof value === 'object') {
+    const keys = Object.keys(value).sort();
+    return `{${keys.map(k => `${JSON.stringify(k)}:${stableStringify(value[k])}`).join(',')}}`;
+  }
+  return String(value);
+}
+
 function diffJson(baselineRaw, latestRaw) {
   const baseline = parseJsonSafe(baselineRaw);
   const latest = parseJsonSafe(latestRaw);
@@ -30,7 +43,7 @@ function diffJson(baselineRaw, latestRaw) {
       lines.push({ key, type: 'added', value: lVal });
     } else if (!latestKeys.has(key)) {
       lines.push({ key, type: 'removed', value: bVal });
-    } else if (JSON.stringify(bVal) !== JSON.stringify(lVal)) {
+    } else if (stableStringify(bVal) !== stableStringify(lVal)) {
       lines.push({ key, type: 'changed', value: lVal, baselineValue: bVal });
     } else {
       lines.push({ key, type: 'unchanged', value: lVal });
@@ -48,22 +61,76 @@ function diffJson(baselineRaw, latestRaw) {
   };
 }
 
+// Syntax-highlight a JSON value into JSX spans (VS Code style)
+function renderJsonValue(value) {
+  if (value === null) {
+    return <span className="text-slate-500 dark:text-slate-400">null</span>;
+  }
+  if (typeof value === 'boolean') {
+    return <span className="text-purple-500 dark:text-purple-400">{String(value)}</span>;
+  }
+  if (typeof value === 'number') {
+    return <span className="text-purple-500 dark:text-purple-400">{value}</span>;
+  }
+  if (typeof value === 'string') {
+    return <span className="text-amber-500 dark:text-amber-400">"{value}"</span>;
+  }
+  if (Array.isArray(value)) {
+    return (
+      <span className="text-slate-500 dark:text-slate-400">[
+        {value.map((v, i) => (
+          <span key={i} className="text-slate-500 dark:text-slate-400">{i > 0 ? ', ' : ''}</span>
+        ))}
+        {value.map((v, i) => (
+          <span key={i}>
+            {renderJsonValue(v)}
+            <span className="text-slate-500 dark:text-slate-400">{i < value.length - 1 ? ',' : ''}</span>
+          </span>
+        ))}
+        ]</span>
+    );
+  }
+  if (typeof value === 'object') {
+    const keys = Object.keys(value);
+    return (
+      <span className="text-slate-500 dark:text-slate-400">
+        {'{'}
+        {keys.map((k, i) => (
+          <span key={k} className="whitespace-nowrap">
+            <span className="text-blue-500 dark:text-blue-400">{JSON.stringify(k)}</span>
+            <span className="text-slate-500 dark:text-slate-400">:</span>{' '}
+            {renderJsonValue(value[k])}
+            <span className="text-slate-500 dark:text-slate-400">{i < keys.length - 1 ? ',' : ''}</span>
+          </span>
+        ))}
+        {'}'}
+      </span>
+    );
+  }
+  return <span className="text-slate-500 dark:text-slate-400">{String(value)}</span>;
+}
+
 function typeClass(type, dark) {
   switch (type) {
     case 'added':
-      return dark
-        ? 'bg-emerald-500/15 text-emerald-300 border-l-2 border-emerald-400'
-        : 'bg-emerald-50 text-emerald-700 border-l-2 border-emerald-200';
+      return dark ? 'bg-emerald-500/15' : 'bg-emerald-50';
     case 'removed':
-      return dark
-        ? 'bg-rose-500/15 text-rose-300 border-l-2 border-rose-400'
-        : 'bg-rose-50 text-rose-700 border-l-2 border-rose-200';
+      return dark ? 'bg-rose-500/15' : 'bg-rose-50';
     case 'changed':
-      return dark
-        ? 'bg-amber-500/15 text-amber-300 border-l-2 border-amber-400'
-        : 'bg-amber-50 text-amber-700 border-l-2 border-amber-200';
+      return dark ? 'bg-amber-500/10' : 'bg-amber-50';
     default:
-      return dark ? 'text-slate-300' : 'text-slate-700';
+      return '';
+  }
+}
+
+function gutterMarker(type) {
+  switch (type) {
+    case 'added':
+      return <span className="text-emerald-500 dark:text-emerald-400 font-mono text-[11px] w-4 text-right">+</span>;
+    case 'removed':
+      return <span className="text-rose-500 dark:text-rose-400 font-mono text-[11px] w-4 text-right">-</span>;
+    default:
+      return <span className="text-slate-400 dark:text-slate-600 font-mono text-[11px] w-4 text-right">·</span>;
   }
 }
 
@@ -71,27 +138,44 @@ export default function JsonDiffViewer({ baselineRaw, latestRaw, label }) {
   const dark = typeof document !== 'undefined' && document.documentElement.classList.contains('dark');
   const diff = useMemo(() => diffJson(baselineRaw, latestRaw), [baselineRaw, latestRaw]);
 
-  const renderLine = (line) => {
-    const valueStr = typeof line.value === 'object' && line.value !== null
-      ? JSON.stringify(line.value)
-      : String(line.value ?? '');
-    const cls = typeClass(line.type, dark);
+  const renderLine = (line, index) => {
+    const valueStr =
+      typeof line.value === 'object' && line.value !== null
+        ? renderJsonValue(line.value)
+        : renderJsonValue(line.value ?? '');
+
     return (
-      <div key={line.key} className={`flex items-start gap-2 pl-2 pr-2 py-1 ${cls} border-r-0`}>
-        <span className="w-2 h-auto rounded-l-full flex-shrink-0 mt-0.5" />
-        <span className="font-mono text-xs tabular-nums whitespace-pre break-words">{line.key}: {valueStr}</span>
+      <div key={line.key} className={`flex items-start gap-0 ${typeClass(line.type, dark)} border-r-0`}>
+        <span className="font-mono text-[13px] leading-6 py-0.5 px-2 whitespace-nowrap min-w-[3ch] text-right text-slate-400 dark:text-slate-500 border-r border-slate-700/30 dark:border-white/5">
+          {index + 1}
+        </span>
+        <span className="font-mono text-[13px] leading-6 py-0.5 px-1 whitespace-nowrap w-4">{gutterMarker(line.type)}</span>
+        <span className={`font-mono text-[13px] leading-6 py-0.5 pl-2 pr-2 whitespace-pre-wrap break-words ${line.type === 'added' ? 'text-emerald-500 dark:text-emerald-400' : line.type === 'removed' ? 'text-rose-500 dark:text-rose-400' : 'text-slate-700 dark:text-slate-300'}`}>
+          <span className="text-blue-500 dark:text-blue-400">{JSON.stringify(line.key)}</span>:{' '}
+          {valueStr}
+        </span>
       </div>
     );
   };
 
+  const editorClasses = dark
+    ? 'bg-[#0d1117] text-slate-300 rounded-xl shadow-md border border-[#30363d] overflow-hidden flex flex-col'
+    : 'bg-[#f6f8fa] text-slate-800 rounded-xl shadow-md border border-slate-200 overflow-hidden flex flex-col';
+
+  const headerClasses = dark
+    ? 'px-6 py-3 border-b border-[#30363d] dark:border-white/10 bg-[#161b22] flex items-center justify-between'
+    : 'px-6 py-3 border-b border-slate-200 bg-slate-100 flex items-center justify-between';
+
+  const contentClasses = dark ? 'bg-[#0d1117] text-slate-300 max-h-96 overflow-y-auto scrollbar-hide' : 'bg-[#f6f8fa] text-slate-800 max-h-96 overflow-y-auto scrollbar-hide';
+
   if (!diff.hasDrift) {
     return (
-      <div className="bg-[#0B1120] text-slate-100 rounded-xl shadow-md border border-slate-800 overflow-hidden flex flex-col">
-        <div className="px-6 py-3 border-b border-slate-800 flex items-center justify-between">
-          <h3 className="text-sm font-semibold tracking-tight text-slate-100">{label}</h3>
+      <div className={editorClasses}>
+        <div className={headerClasses}>
+          <h3 className="text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">{label}</h3>
           <span className="text-[10px] font-medium text-emerald-400 uppercase tracking-wider">No drift detected</span>
         </div>
-        <pre className="p-6 overflow-auto font-mono tabular-nums text-xs text-slate-300 max-h-96 scrollbar-hide">
+        <pre className={`${contentClasses} p-6 font-mono text-[13px] leading-6 whitespace-pre-wrap break-words`}>
           {JSON.stringify(parseJsonSafe(baselineRaw) ?? {}, null, 2)}
         </pre>
       </div>
@@ -99,30 +183,28 @@ export default function JsonDiffViewer({ baselineRaw, latestRaw, label }) {
   }
 
   return (
-    <div className="bg-[#0B1120] text-slate-100 rounded-xl shadow-md border border-slate-800 overflow-hidden flex flex-col">
-      <div className="px-6 py-3 border-b border-slate-800 flex items-center justify-between">
-        <h3 className="text-sm font-semibold tracking-tight text-slate-100">{label}</h3>
+    <div className={editorClasses}>
+      <div className={headerClasses}>
+        <h3 className="text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">{label}</h3>
         <div className="flex items-center gap-2">
           {diff.counts.added > 0 && (
-            <span className="flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+            <span className="flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/30">
               <span className="w-1 h-1 rounded-full bg-emerald-400" /> +{diff.counts.added} added
             </span>
           )}
           {diff.counts.removed > 0 && (
-            <span className="flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium bg-rose-500/10 text-rose-400 border border-rose-500/30">
+            <span className="flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium bg-rose-500/10 text-rose-400 border border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:border-rose-500/30">
               <span className="w-1 h-1 rounded-full bg-rose-400" /> -{diff.counts.removed} removed
             </span>
           )}
           {diff.counts.changed > 0 && (
-            <span className="flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium bg-amber-500/10 text-amber-400 border border-amber-500/30">
+            <span className="flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium bg-amber-500/10 text-amber-400 border border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/30">
               <span className="w-1 h-1 rounded-full bg-amber-400" /> ~{diff.counts.changed} changed
             </span>
           )}
         </div>
       </div>
-      <pre className="p-6 overflow-auto font-mono tabular-nums text-xs max-h-96 scrollbar-hide">
-        {diff.lines.map(renderLine)}
-      </pre>
+      <pre className={`${contentClasses} p-0`}>{diff.lines.map(renderLine)}</pre>
     </div>
   );
 }

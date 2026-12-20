@@ -4,6 +4,8 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
+
 import com.example.schemachime.model.User;
 import com.example.schemachime.repository.UserRepository;
 
@@ -25,6 +27,7 @@ public class DemoAccountRunner implements CommandLineRunner {
             user.setPasswordHash(new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder(12)
                     .encode(java.util.UUID.randomUUID().toString()));
             user.setFullName("Demo User");
+            user.setCreatedAt(LocalDateTime.now());
             userRepository.save(user);
             System.out.println("[DemoAccountRunner] Demo account created (dev profile only).");
         }

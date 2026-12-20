@@ -58,35 +58,41 @@ export function AuthProvider({ children }) {
   }
 
   async function login(email, password) {
-    const response = await fetch(`${API_BASE}/api/auth/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
-    });
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.message || 'Login failed');
+    try {
+      const response = await fetch(`${API_BASE}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || 'Login failed');
+      }
+      const data = await response.json();
+      setToken(data.token);
+      setUser({ id: data.id, email: data.email, fullName: data.fullName });
+      return data;
+    } finally {
+      setLoading(false);
     }
-    const data = await response.json();
-    setToken(data.token);
-    setUser({ id: data.id, email: data.email, fullName: data.fullName });
-    return data;
   }
 
   async function register(fullName, email, password) {
-    const response = await fetch(`${API_BASE}/api/auth/register`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ fullName, email, password }),
-    });
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.message || 'Registration failed');
+    try {
+      const response = await fetch(`${API_BASE}/api/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fullName, email, password }),
+      });
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || 'Registration failed');
+      }
+      const data = await response.json();
+      return data;
+    } finally {
+      setLoading(false);
     }
-    const data = await response.json();
-    setToken(data.token);
-    setUser({ id: data.id, email: data.email, fullName: data.fullName });
-    return data;
   }
 
   function logout() {
