@@ -11,6 +11,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.mock.web.MockHttpServletRequest;
 
 import com.example.schemachime.dto.AuthResponse;
 import com.example.schemachime.dto.AuthLoginRequest;
@@ -23,7 +24,6 @@ import com.example.schemachime.service.UserDetailsServiceImpl;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
-import jakarta.servlet.http.HttpServletRequest;
 
 @ExtendWith(MockitoExtension.class)
 class AuthControllerTest {
@@ -46,13 +46,14 @@ class AuthControllerTest {
     @Mock
     private RateLimiter rateLimiter;
 
-    @Mock
-    private HttpServletRequest httpServletRequest;
+    private MockHttpServletRequest httpServletRequest;
 
     private AuthController controller;
 
     @BeforeEach
     void setUp() {
+        httpServletRequest = new MockHttpServletRequest();
+        httpServletRequest.setRemoteAddr("127.0.0.1");
         controller = new AuthController(authenticationManager, userDetailsService, userRepository, jwtService, passwordEncoder, rateLimiter);
     }
 
@@ -61,7 +62,6 @@ class AuthControllerTest {
         AuthRegisterRequest request = new AuthRegisterRequest("test@example.com", "password123", "Test User");
         User savedUser = new User(1L, "test@example.com", "hashedPassword", "Test User", null);
 
-        when(httpServletRequest.getRemoteAddr()).thenReturn("127.0.0.1");
         when(rateLimiter.isAllowed("register:127.0.0.1")).thenReturn(true);
         when(userRepository.existsByEmail("test@example.com")).thenReturn(false);
         when(passwordEncoder.encode("password123")).thenReturn("hashedPassword");
@@ -83,7 +83,6 @@ class AuthControllerTest {
     void register_duplicateEmail_returnsGenericMessage() {
         AuthRegisterRequest request = new AuthRegisterRequest("test@example.com", "password123", "Test User");
 
-        when(httpServletRequest.getRemoteAddr()).thenReturn("127.0.0.1");
         when(rateLimiter.isAllowed("register:127.0.0.1")).thenReturn(true);
         when(userRepository.existsByEmail("test@example.com")).thenReturn(true);
 
@@ -97,7 +96,6 @@ class AuthControllerTest {
     void register_rateLimited_returnsTooManyRequests() {
         AuthRegisterRequest request = new AuthRegisterRequest("test@example.com", "password123", "Test User");
 
-        when(httpServletRequest.getRemoteAddr()).thenReturn("127.0.0.1");
         when(rateLimiter.isAllowed("register:127.0.0.1")).thenReturn(false);
 
         ResponseEntity<?> response = controller.register(httpServletRequest, request);
@@ -115,7 +113,6 @@ class AuthControllerTest {
                 .build();
         User user = new User(1L, "test@example.com", "hashedPassword", "Test User", null);
 
-        when(httpServletRequest.getRemoteAddr()).thenReturn("127.0.0.1");
         when(rateLimiter.isAllowed("login:127.0.0.1")).thenReturn(true);
         when(authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class))).thenReturn(null);
         when(userDetailsService.loadUserByUsername("test@example.com")).thenReturn(userDetails);
@@ -137,7 +134,6 @@ class AuthControllerTest {
     void login_wrongPassword_throwsBadCredentialsException() {
         AuthLoginRequest request = new AuthLoginRequest("test@example.com", "wrongPassword");
 
-        when(httpServletRequest.getRemoteAddr()).thenReturn("127.0.0.1");
         when(rateLimiter.isAllowed("login:127.0.0.1")).thenReturn(true);
         when(authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class)))
                 .thenThrow(new BadCredentialsException("Bad credentials"));
@@ -151,7 +147,6 @@ class AuthControllerTest {
     void login_rateLimited_returnsTooManyRequests() {
         AuthLoginRequest request = new AuthLoginRequest("test@example.com", "password123");
 
-        when(httpServletRequest.getRemoteAddr()).thenReturn("127.0.0.1");
         when(rateLimiter.isAllowed("login:127.0.0.1")).thenReturn(false);
 
         ResponseEntity<?> response = controller.login(httpServletRequest, request);

@@ -1,11 +1,7 @@
 import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { acceptEndpointBaseline,
-  fetchAlerts,
-  fetchEndpointDetail,
-  triggerEndpointCheck,
-} from '../api';
+import { acceptEndpointBaseline, fetchAlerts, fetchEndpointDetail, triggerEndpointCheck } from '../api';
 import JsonDiffViewer from './JsonDiffViewer';
 
 function formatDateTime(value) {

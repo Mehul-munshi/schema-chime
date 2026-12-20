@@ -23,7 +23,6 @@ import com.example.schemachime.model.User;
 import com.example.schemachime.repository.CheckHistoryRepository;
 import com.example.schemachime.repository.DriftAlertRepository;
 import com.example.schemachime.repository.MonitoredEndpointRepository;
-import com.example.schemachime.repository.UserRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -36,7 +35,6 @@ public class EndpointMonitoringService {
     private final SchemaExtractorService schemaExtractorService;
     private final SchemaDiffService schemaDiffService;
     private final EmailAlertService emailAlertService;
-    private final UserRepository userRepository;
     private final RestClient restClient;
     private final ObjectMapper objectMapper;
 
@@ -47,7 +45,6 @@ public class EndpointMonitoringService {
             SchemaExtractorService schemaExtractorService,
             SchemaDiffService schemaDiffService,
             EmailAlertService emailAlertService,
-            UserRepository userRepository,
             ObjectMapper objectMapper) {
         this.endpointRepository = endpointRepository;
         this.checkHistoryRepository = checkHistoryRepository;
@@ -55,7 +52,6 @@ public class EndpointMonitoringService {
         this.schemaExtractorService = schemaExtractorService;
         this.schemaDiffService = schemaDiffService;
         this.emailAlertService = emailAlertService;
-        this.userRepository = userRepository;
         this.objectMapper = objectMapper;
         SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
         requestFactory.setConnectTimeout(Duration.ofSeconds(5));
