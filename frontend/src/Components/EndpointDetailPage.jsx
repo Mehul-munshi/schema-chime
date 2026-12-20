@@ -176,7 +176,7 @@ export default function EndpointDetailPage() {
                 className={`w-2 h-2 rounded-full ${isHealthy ? 'bg-green-500' : 'bg-red-500'}`}
                 aria-label={detail.status}
               />
-              <span className={`text-xs font-medium uppercase tracking-wide ${isHealthy ? 'text-green-800 dark:text-emerald-400 border border-emerald-500/30 bg-emerald-50/50' : 'text-red-800 dark:text-rose-400'}`}>
+              <span className={`text-xs font-medium uppercase tracking-wide ${isHealthy ? 'text-emerald-800 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-900/20' : 'text-red-800 dark:text-rose-400'}`}>
                 {isHealthy ? 'Healthy' : 'Drift Detected'}
               </span>
             </div>

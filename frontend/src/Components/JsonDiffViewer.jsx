@@ -1,5 +1,4 @@
 import { useMemo } from 'react';
-import { useTheme } from '../theme/ThemeContext';
 
 function parseJsonSafe(raw) {
   if (!raw) return null;
@@ -112,14 +111,14 @@ function renderJsonValue(value) {
   return <span className="text-slate-500 dark:text-slate-500">{String(value)}</span>;
 }
 
-function typeClass(type, dark) {
+function typeClass(type) {
   switch (type) {
     case 'added':
-      return dark ? 'bg-emerald-500/15' : 'bg-emerald-50';
+      return 'bg-emerald-50 dark:bg-emerald-500/15';
     case 'removed':
-      return dark ? 'bg-rose-500/15' : 'bg-rose-50';
+      return 'bg-rose-50 dark:bg-rose-500/15';
     case 'changed':
-      return dark ? 'bg-amber-500/10' : 'bg-amber-50';
+      return 'bg-amber-50 dark:bg-amber-500/10';
     default:
       return '';
   }
@@ -132,13 +131,11 @@ function gutterMarker(type) {
     case 'removed':
       return <span className="text-rose-700 dark:text-rose-400 font-mono text-[11px] w-4 text-right">-</span>;
     default:
-      return <span className="text-slate-500 dark:text-slate-600 font-mono text-[11px] w-4 text-right">Â·</span>;
+      return <span className="text-slate-500 dark:text-slate-600 font-mono text-[11px] w-4 text-right">·</span>;
   }
 }
 
 export default function JsonDiffViewer({ baselineRaw, latestRaw, label }) {
-  const { theme } = useTheme();
-  const dark = theme === 'dark';
   const diff = useMemo(() => diffJson(baselineRaw, latestRaw), [baselineRaw, latestRaw]);
 
   const renderLine = (line, index) => {
@@ -148,7 +145,7 @@ export default function JsonDiffViewer({ baselineRaw, latestRaw, label }) {
         : renderJsonValue(line.value ?? '');
 
     return (
-      <div key={line.key} className={`flex items-start gap-0 ${typeClass(line.type, dark)} border-r-0`}>
+      <div key={line.key} className={`flex items-start gap-0 ${typeClass(line.type)} border-r-0`}>
         <span className="font-mono text-[13px] leading-6 py-0.5 px-2 whitespace-nowrap min-w-[3ch] text-right text-slate-500 dark:text-slate-500 border-r border-slate-200 dark:border-white/5">
           {index + 1}
         </span>
@@ -161,15 +158,11 @@ export default function JsonDiffViewer({ baselineRaw, latestRaw, label }) {
     );
   };
 
-  const editorClasses = dark
-    ? 'bg-[#0d1117] text-slate-300 rounded-xl shadow-md border border-[#30363d] overflow-hidden flex flex-col'
-    : 'bg-white text-slate-900 rounded-xl shadow-md border border-slate-200 overflow-hidden flex flex-col';
+  const editorClasses = 'bg-white text-slate-900 dark:bg-[#0d1117] dark:text-slate-300 rounded-xl shadow-md border border-slate-200 dark:border-[#30363d] overflow-hidden flex flex-col';
 
-  const headerClasses = dark
-    ? 'px-6 py-3 border-b border-[#30363d] dark:border-white/10 bg-[#161b22] flex items-center justify-between'
-    : 'px-6 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between';
+  const headerClasses = 'px-6 py-3 border-b border-slate-200 bg-slate-50 dark:border-[#30363d] dark:bg-[#161b22] flex items-center justify-between';
 
-  const contentClasses = dark ? 'bg-[#0d1117] text-slate-300 max-h-96 overflow-y-auto scrollbar-hide' : 'bg-white text-slate-800 max-h-96 overflow-y-auto scrollbar-hide';
+  const contentClasses = 'bg-white text-slate-800 dark:bg-[#0d1117] dark:text-slate-300 max-h-96 overflow-y-auto scrollbar-hide';
 
   if (!diff.hasDrift) {
     return (
