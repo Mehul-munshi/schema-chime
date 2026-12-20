@@ -43,9 +43,13 @@ public class AlertController {
     private User getCurrentUser() {
         Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         if (principal instanceof UserDetails) {
-            return userRepository.findByEmail(((UserDetails) principal).getUsername());
+            User user = userRepository.findByEmail(((UserDetails) principal).getUsername());
+            if (user == null) {
+                throw new IllegalArgumentException("Authentication required");
+            }
+            return user;
         }
-        return null;
+        throw new IllegalArgumentException("Authentication required");
     }
 
     @GetMapping
@@ -63,7 +67,8 @@ public class AlertController {
         User user = getCurrentUser();
         Optional<DriftAlert> optional = driftAlertRepository.findByIdWithEndpoint(id);
         DriftAlert alert = optional.orElse(null);
-        if (alert == null || !alert.getEndpoint().getUser().getId().equals(user.getId())) {
+        if (alert == null || alert.getEndpoint() == null || alert.getEndpoint().getUser() == null
+                || !alert.getEndpoint().getUser().getId().equals(user.getId())) {
             return ResponseEntity.notFound().build();
         }
         alert.setStatus("RESOLVED");
@@ -101,7 +106,7 @@ public class AlertController {
         if (sent) {
             return ResponseEntity.ok().body("Test drift alert email sent to " + user.getEmail());
         } else {
-            return ResponseEntity.status(500).body("Failed to send test email. Check RESEND_API_KEY configuration.");
+            return ResponseEntity.status(500).body("Failed to send test email. Please try again later.");
         }
     }
 }

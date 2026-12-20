@@ -7,9 +7,13 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.support.RestClientAdapter;
 
 import com.example.schemachime.model.DriftAlert;
 import com.example.schemachime.model.MonitoredEndpoint;
+
+import java.time.Duration;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 
 @Service
 public class EmailAlertService {
@@ -26,14 +30,18 @@ public class EmailAlertService {
     private final RestClient restClient;
 
     public EmailAlertService() {
+        SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
+        requestFactory.setConnectTimeout(Duration.ofSeconds(5));
+        requestFactory.setReadTimeout(Duration.ofSeconds(10));
         this.restClient = RestClient.builder()
+                .requestFactory(requestFactory)
                 .baseUrl("https://api.resend.com")
                 .build();
     }
 
     public boolean sendDriftAlert(String toEmail, MonitoredEndpoint endpoint, DriftAlert alert) {
         if (resendApiKey == null || resendApiKey.isBlank()) {
-            System.err.println("[EmailAlertService] RESEND_API_KEY not set — skipping email to " + toEmail);
+            System.err.println("[EmailAlertService] RESEND_API_KEY not set — skipping email.");
             return false;
         }
         if (toEmail == null || toEmail.isBlank()) {
@@ -49,13 +57,13 @@ public class EmailAlertService {
             headers.setBearerAuth(resendApiKey);
             ResponseEntity<String> resp = restClient.post().uri("/emails").body(new HttpEntity<>(body, headers)).retrieve().toEntity(String.class);
             if (resp.getStatusCode().is2xxSuccessful()) {
-                System.out.println("[EmailAlertService] Drift alert email sent to " + toEmail);
+                System.out.println("[EmailAlertService] Drift alert email sent.");
                 return true;
             }
-            System.err.println("[EmailAlertService] Resend API status " + resp.getStatusCode() + " for " + toEmail + ": " + resp.getBody());
+            System.err.println("[EmailAlertService] Resend API returned status " + resp.getStatusCode());
             return false;
         } catch (Exception e) {
-            System.err.println("[EmailAlertService] Failed to send drift alert email to " + toEmail + ": " + e.getMessage());
+            System.err.println("[EmailAlertService] Failed to send drift alert email.");
             return false;
         }
     }
@@ -74,7 +82,7 @@ public class EmailAlertService {
         h.append(".drift{background:#fef2f2;border:1px solid #fecaca;border-radius:6px;padding:16px;margin:16px 0}");
         h.append(".drift h3{margin:0 0 12px 0;font-size:14px;color:#991b1b;text-transform:uppercase;letter-spacing:.05em}");
         h.append(".item{margin:8px 0;padding-left:20px;position:relative;color:#450a0a}");
-        h.append(".item::before{content:'\\u25B8';position:absolute;left:0;color:#dc2626;font-weight:bold}");
+        h.append(".item::before{content:'\\\\u25B8';position:absolute;left:0;color:#dc2626;font-weight:bold}");
         h.append(".cta{display:inline-block;background:#4f46e5;color:#fff;text-decoration:none;padding:12px 24px;border-radius:6px;font-weight:600;margin:16px 0}");
         h.append(".cta:hover{background:#4338ca}");
         h.append(".footer{margin-top:24px;padding-top:16px;border-top:1px solid #e2e8f0;font-size:12px;color:#64748b}");
@@ -86,7 +94,7 @@ public class EmailAlertService {
         h.append("<div class=\"drift\"><h3>What Changed</h3>");
         String summary = alert.getBreakingChangeSummary();
         if (summary != null && !summary.isBlank()) {
-            for (String c : summary.split(";\\s*")) {
+            for (String c : summary.split(";\\\\s*")) {
                 if (!c.isBlank()) h.append("<div class=\"item\">").append(escHtml(c.trim())).append("</div>");
             }
         } else {

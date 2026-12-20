@@ -1,7 +1,11 @@
 package com.example.schemachime.dto;
 
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+
 public record AuthLoginRequest(
-        String email,
-        String password
+        @NotBlank(message = "email is required")
+        @Email(message = "email must be valid") String email,
+        @NotBlank(message = "password is required") String password
 ) {
 }

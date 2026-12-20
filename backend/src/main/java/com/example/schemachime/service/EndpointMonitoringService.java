@@ -4,13 +4,14 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Iterator;
 import java.util.List;
+import java.net.InetAddress;
+import java.net.URI;
+import java.net.UnknownHostException;
 
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
@@ -74,6 +75,7 @@ public class EndpointMonitoringService {
         boolean httpSuccess = false;
 
         try {
+            validateTargetUrl(endpoint.getUrl());
             var spec = restClient.method(HttpMethod.valueOf(endpoint.getHttpMethod()))
                     .uri(endpoint.getUrl());
 
@@ -173,17 +175,7 @@ public class EndpointMonitoringService {
     }
 
     public void pollDueEndpoints() {
-        Object principal = SecurityContextHolder.getContext().getAuthentication();
-        if (principal == null || !(principal instanceof UserDetails)) {
-            return;
-        }
-        String email = ((UserDetails) principal).getUsername();
-        User user = userRepository.findByEmail(email);
-        if (user == null) {
-            return;
-        }
-
-        List<MonitoredEndpointRepository.EndpointPollTarget> endpoints = endpointRepository.findAllPollTargetsByUserId(user.getId());
+        List<MonitoredEndpointRepository.EndpointPollTarget> endpoints = endpointRepository.findAllPollTargetsAllUsers();
         pollEndpoints(endpoints);
     }
 
@@ -214,6 +206,44 @@ public class EndpointMonitoringService {
                     System.err.println("WARNING: Scheduled check failed for endpoint " + endpoint.getId() + ": " + e.getMessage());
                 }
             }
+        }
+    }
+
+    public void validateTargetUrl(String url) {
+        if (url == null || url.isBlank()) {
+            throw new IllegalArgumentException("Target URL is not allowed");
+        }
+        URI uri;
+        try {
+            uri = new URI(url);
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Target URL is not allowed");
+        }
+        String scheme = uri.getScheme();
+        if (!"http".equalsIgnoreCase(scheme) && !"https".equalsIgnoreCase(scheme)) {
+            throw new IllegalArgumentException("Target URL is not allowed");
+        }
+        String host = uri.getHost();
+        if (host == null || host.isBlank()) {
+            throw new IllegalArgumentException("Target URL is not allowed");
+        }
+        try {
+            InetAddress[] addresses = InetAddress.getAllByName(host);
+            for (InetAddress addr : addresses) {
+                if (addr.isLoopbackAddress() || addr.isAnyLocalAddress() || addr.isLinkLocalAddress()) {
+                    throw new IllegalArgumentException("Target URL is not allowed");
+                }
+                if (addr instanceof java.net.Inet4Address) {
+                    byte[] bytes = addr.getAddress();
+                    if (bytes[0] == 10) throw new IllegalArgumentException("Target URL is not allowed");
+                    if (bytes[0] == 172 && bytes[1] >= 16 && bytes[1] <= 31) throw new IllegalArgumentException("Target URL is not allowed");
+                    if (bytes[0] == 192 && bytes[1] == 168) throw new IllegalArgumentException("Target URL is not allowed");
+                    if (bytes[0] == 169 && bytes[1] == 254) throw new IllegalArgumentException("Target URL is not allowed");
+                    if (bytes[0] == 0) throw new IllegalArgumentException("Target URL is not allowed");
+                }
+            }
+        } catch (UnknownHostException e) {
+            throw new IllegalArgumentException("Target URL is not allowed");
         }
     }
 }

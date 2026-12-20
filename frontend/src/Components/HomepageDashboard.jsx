@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import PropTypes from 'prop-types';
 import {
   deleteEndpoint,
@@ -24,42 +25,61 @@ function formatInterval(seconds) {
 
 export default function HomepageDashboard({ searchQuery = '' }) {
   const navigate = useNavigate();
-  const [endpoints, setEndpoints] = useState([]);
-  const [alerts, setAlerts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const queryClient = useQueryClient();
+
+  const endpointsQuery = useQuery({
+    queryKey: ['endpoints'],
+    queryFn: fetchEndpoints,
+  });
+  const alertsQuery = useQuery({
+    queryKey: ['alerts'],
+    queryFn: fetchAlerts,
+  });
+
+  const endpoints = Array.isArray(endpointsQuery.data) ? endpointsQuery.data : [];
+  const alerts = Array.isArray(alertsQuery.data) ? alertsQuery.data : [];
+
+  const isLoading = endpointsQuery.isLoading || alertsQuery.isLoading;
+  const error = endpointsQuery.error || alertsQuery.error;
+
+  const refreshDashboard = () => {
+    endpointsQuery.refetch();
+    alertsQuery.refetch();
+  };
+
   const [actionError, setActionError] = useState('');
   const [runningId, setRunningId] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
   const [resolvingAlertId, setResolvingAlertId] = useState(null);
 
-  const loadDashboard = useCallback(async () => {
-    setLoading(true);
-    setError('');
-    try {
-      const [endpointData, alertData] = await Promise.all([
-        fetchEndpoints(),
-        fetchAlerts(),
-      ]);
-      setEndpoints(Array.isArray(endpointData) ? endpointData : []);
-      setAlerts(Array.isArray(alertData) ? alertData : []);
-    } catch (err) {
-      setError(err.message || 'Failed to load dashboard data.');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const runCheckMutation = useMutation({
+    mutationFn: triggerEndpointCheck,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['endpoints'] });
+      queryClient.invalidateQueries({ queryKey: ['alerts'] });
+    },
+  });
 
-  useEffect(() => {
-    loadDashboard();
-  }, [loadDashboard]);
+  const deleteMutation = useMutation({
+    mutationFn: deleteEndpoint,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['endpoints'] });
+      queryClient.invalidateQueries({ queryKey: ['alerts'] });
+    },
+  });
+
+  const resolveMutation = useMutation({
+    mutationFn: resolveAlert,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['alerts'] });
+    },
+  });
 
   const handleRunNow = async (endpointId) => {
     setRunningId(endpointId);
     setActionError('');
     try {
-      await triggerEndpointCheck(endpointId);
-      await loadDashboard();
+      await runCheckMutation.mutateAsync(endpointId);
     } catch (err) {
       setActionError(err.message || 'Failed to run manual check.');
     } finally {
@@ -71,9 +91,7 @@ export default function HomepageDashboard({ searchQuery = '' }) {
     setDeletingId(endpointId);
     setActionError('');
     try {
-      await deleteEndpoint(endpointId);
-      setEndpoints((prev) => prev.filter((ep) => ep.endpointId !== endpointId));
-      setAlerts((prev) => prev.filter((a) => a.endpointId !== endpointId));
+      await deleteMutation.mutateAsync(endpointId);
     } catch (err) {
       setActionError(err.message || 'Failed to delete endpoint.');
     } finally {
@@ -85,8 +103,7 @@ export default function HomepageDashboard({ searchQuery = '' }) {
     setResolvingAlertId(alertId);
     setActionError('');
     try {
-      const updated = await resolveAlert(alertId);
-      setAlerts((prev) => prev.map((a) => (a.id === alertId ? updated : a)));
+      await resolveMutation.mutateAsync(alertId);
     } catch (err) {
       setActionError(err.message || 'Failed to resolve alert.');
     } finally {
@@ -129,7 +146,7 @@ export default function HomepageDashboard({ searchQuery = '' }) {
           <span>{error || actionError}</span>
           {error && (
             <button
-              onClick={loadDashboard}
+              onClick={refreshDashboard}
               className="px-3 py-1 rounded bg-red-100 hover:bg-red-200 text-red-800 text-xs font-medium transition shrink-0 dark:bg-rose-900/30 dark:hover:bg-rose-500/30 dark:text-rose-300"
             >
               Retry
@@ -143,7 +160,7 @@ export default function HomepageDashboard({ searchQuery = '' }) {
           <div className="flex items-end justify-between gap-3">
             <div>
               <h3 className="text-xs font-medium tracking-wider text-indigo-600 uppercase">Monitored Endpoints</h3>
-              <p className="text-3xl font-bold tracking-tight font-mono tabular-nums text-indigo-600 dark:text-indigo-400">{loading ? '—' : endpoints.length}</p>
+              <p className="text-3xl font-bold tracking-tight font-mono tabular-nums text-indigo-600 dark:text-indigo-400">{isLoading ? '—' : endpoints.length}</p>
             </div>
             <div className="w-2 h-2 rounded-full bg-indigo-400 animate-pulse" />
           </div>
@@ -152,7 +169,7 @@ export default function HomepageDashboard({ searchQuery = '' }) {
           <div className="flex items-end justify-between gap-3">
             <div>
               <h3 className="text-xs font-medium tracking-wider text-emerald-600 uppercase">Schema Healthy</h3>
-              <p className="text-3xl font-bold tracking-tight font-mono tabular-nums text-emerald-600 dark:text-emerald-400">{loading ? '—' : healthyCount}</p>
+              <p className="text-3xl font-bold tracking-tight font-mono tabular-nums text-emerald-600 dark:text-emerald-400">{isLoading ? '—' : healthyCount}</p>
             </div>
             <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
           </div>
@@ -161,7 +178,7 @@ export default function HomepageDashboard({ searchQuery = '' }) {
           <div className="flex items-end justify-between gap-3">
             <div>
               <h3 className="text-xs font-medium tracking-wider text-rose-600 uppercase">Drift Detected</h3>
-              <p className="text-3xl font-bold tracking-tight font-mono tabular-nums text-rose-600 dark:text-rose-400">{loading ? '—' : driftCount}</p>
+              <p className="text-3xl font-bold tracking-tight font-mono tabular-nums text-rose-600 dark:text-rose-400">{isLoading ? '—' : driftCount}</p>
             </div>
             <div className="w-2 h-2 rounded-full bg-rose-400 animate-pulse" />
           </div>
@@ -170,7 +187,7 @@ export default function HomepageDashboard({ searchQuery = '' }) {
           <div className="flex items-end justify-between gap-3">
             <div>
               <h3 className="text-xs font-medium tracking-wider text-amber-600 uppercase">Unresolved Alerts</h3>
-              <p className="text-3xl font-bold tracking-tight font-mono tabular-nums text-amber-600 dark:text-amber-400">{loading ? '—' : unresolvedAlerts.length}</p>
+              <p className="text-3xl font-bold tracking-tight font-mono tabular-nums text-amber-600 dark:text-amber-400">{isLoading ? '—' : unresolvedAlerts.length}</p>
             </div>
             <div className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
           </div>
@@ -185,16 +202,16 @@ export default function HomepageDashboard({ searchQuery = '' }) {
               {filteredEndpoints.length} endpoint{filteredEndpoints.length !== 1 ? 's' : ''}
             </span>
             <button
-              onClick={loadDashboard}
-              disabled={loading}
+              onClick={refreshDashboard}
+              disabled={isLoading}
               className="px-3 py-1 text-xs border border-slate-300 rounded hover:bg-slate-100 text-slate-700 disabled:opacity-50 transition dark:border-white/10 dark:hover:bg-white/[0.03] dark:text-slate-300"
             >
-              {loading ? 'Refreshing...' : 'Refresh'}
+              {isLoading ? 'Refreshing...' : 'Refresh'}
             </button>
           </div>
         </div>
         <div className="overflow-x-auto p-4">
-          {loading ? (
+          {isLoading ? (
             <div className="p-8 text-center text-slate-500 text-sm dark:text-slate-400 dark:bg-[#111827] rounded-xl border border-slate-100">
               Loading monitored endpoints...
             </div>
@@ -281,7 +298,7 @@ export default function HomepageDashboard({ searchQuery = '' }) {
           </span>
         </div>
         <div className="overflow-x-auto p-4">
-          {loading ? (
+          {isLoading ? (
             <div className="p-6 text-center text-slate-500 text-sm dark:text-slate-400 dark:bg-[#111827] rounded-xl border border-slate-100">Loading alerts...</div>
           ) : alerts.length === 0 ? (
             <div className="p-6 text-center text-slate-500 text-sm dark:text-slate-400 dark:bg-[#111827] rounded-xl border border-slate-100">No drift alerts recorded.</div>

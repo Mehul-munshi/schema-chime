@@ -61,9 +61,13 @@ public class EndpointController {
     private User getCurrentUser() {
         Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         if (principal instanceof UserDetails) {
-            return userRepository.findByEmail(((UserDetails) principal).getUsername());
+            User user = userRepository.findByEmail(((UserDetails) principal).getUsername());
+            if (user == null) {
+                throw new IllegalArgumentException("Authentication required");
+            }
+            return user;
         }
-        return null;
+        throw new IllegalArgumentException("Authentication required");
     }
 
     @GetMapping
@@ -79,6 +83,7 @@ public class EndpointController {
     @PostMapping
     public ResponseEntity<EndpointDetailResponse> createEndpoint(@Valid @RequestBody CreateEndpointRequest request) {
         User user = getCurrentUser();
+        endpointMonitoringService.validateTargetUrl(request.url());
         MonitoredEndpoint endpoint = new MonitoredEndpoint();
         endpoint.setUrl(request.url());
         endpoint.setHttpMethod(request.httpMethod() != null ? request.httpMethod() : "GET");
@@ -102,7 +107,7 @@ public class EndpointController {
     public ResponseEntity<EndpointDetailResponse> getEndpoint(@PathVariable Long id) {
         User user = getCurrentUser();
         MonitoredEndpoint endpoint = endpointRepository.findById(id).orElse(null);
-        if (endpoint == null || !endpoint.getUser().getId().equals(user.getId())) {
+        if (endpoint == null || endpoint.getUser() == null || !endpoint.getUser().getId().equals(user.getId())) {
             return ResponseEntity.notFound().build();
         }
         List<CheckHistory> history = checkHistoryRepository.findTop20ByEndpointIdOrderByCheckedAtDesc(id);
@@ -113,7 +118,7 @@ public class EndpointController {
     public ResponseEntity<EndpointDetailResponse> checkEndpoint(@PathVariable Long id) {
         User user = getCurrentUser();
         MonitoredEndpoint endpoint = endpointRepository.findById(id).orElse(null);
-        if (endpoint == null || !endpoint.getUser().getId().equals(user.getId())) {
+        if (endpoint == null || endpoint.getUser() == null || !endpoint.getUser().getId().equals(user.getId())) {
             return ResponseEntity.notFound().build();
         }
         endpointMonitoringService.checkEndpointNow(id);
@@ -130,7 +135,7 @@ public class EndpointController {
     public ResponseEntity<EndpointDetailResponse> acceptBaseline(@PathVariable Long id) {
         User user = getCurrentUser();
         MonitoredEndpoint endpoint = endpointRepository.findById(id).orElse(null);
-        if (endpoint == null || !endpoint.getUser().getId().equals(user.getId())) {
+        if (endpoint == null || endpoint.getUser() == null || !endpoint.getUser().getId().equals(user.getId())) {
             return ResponseEntity.notFound().build();
         }
 
@@ -161,7 +166,7 @@ public class EndpointController {
     public ResponseEntity<Void> deleteEndpoint(@PathVariable Long id) {
         User user = getCurrentUser();
         MonitoredEndpoint endpoint = endpointRepository.findById(id).orElse(null);
-        if (endpoint == null || !endpoint.getUser().getId().equals(user.getId())) {
+        if (endpoint == null || endpoint.getUser() == null || !endpoint.getUser().getId().equals(user.getId())) {
             return ResponseEntity.notFound().build();
         }
         checkHistoryRepository.deleteByEndpointId(id);

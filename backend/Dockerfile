@@ -25,7 +25,7 @@ WORKDIR /app
 COPY --from=builder /app/target/*.jar app.jar
 
 # Expose the port Render will assign
-EXPOSE ${PORT:-8080}
+EXPOSE 8080
 
 # Run the application, respecting Render's dynamic PORT env var
-ENTRYPOINT ["java", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-Xmx384m", "-Xms128m", "-jar", "app.jar"]

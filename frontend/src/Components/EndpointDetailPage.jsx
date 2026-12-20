@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { acceptEndpointBaseline,
   fetchAlerts,
   fetchEndpointDetail,
@@ -15,50 +16,53 @@ function formatDateTime(value) {
 
 export default function EndpointDetailPage() {
   const { id } = useParams();
-  const [detail, setDetail] = useState(null);
-  const [alerts, setAlerts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const queryClient = useQueryClient();
+
+  const detailQuery = useQuery({
+    queryKey: ['endpoint', id],
+    queryFn: () => fetchEndpointDetail(id),
+    enabled: !!id,
+  });
+  const alertsQuery = useQuery({
+    queryKey: ['alerts'],
+    queryFn: fetchAlerts,
+  });
+
+  const detail = detailQuery.data;
+  const isLoading = detailQuery.isLoading || alertsQuery.isLoading;
+  const error = detailQuery.error || alertsQuery.error;
+
+  const endpointAlerts = Array.isArray(alertsQuery.data)
+    ? alertsQuery.data.filter(
+        (a) => String(a.endpointId) === String(id) && a.status === 'UNRESOLVED',
+      )
+    : [];
+
   const [actionError, setActionError] = useState('');
   const [checking, setChecking] = useState(false);
   const [accepting, setAccepting] = useState(false);
 
-  const loadDetail = useCallback(async () => {
-    setLoading(true);
-    setError('');
-    try {
-      const [endpointData, allAlerts] = await Promise.all([
-        fetchEndpointDetail(id),
-        fetchAlerts(),
-      ]);
-      setDetail(endpointData);
-      const endpointAlerts = Array.isArray(allAlerts)
-        ? allAlerts.filter((a) => String(a.endpointId) === String(id) && a.status === 'UNRESOLVED')
-        : [];
-      setAlerts(endpointAlerts);
-    } catch (err) {
-      setError(err.message || 'Failed to load endpoint details.');
-    } finally {
-      setLoading(false);
-    }
-  }, [id]);
+  const runCheckMutation = useMutation({
+    mutationFn: () => triggerEndpointCheck(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['endpoint', id] });
+      queryClient.invalidateQueries({ queryKey: ['alerts'] });
+    },
+  });
 
-  useEffect(() => {
-    loadDetail();
-  }, [loadDetail]);
+  const acceptMutation = useMutation({
+    mutationFn: () => acceptEndpointBaseline(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['endpoint', id] });
+      queryClient.invalidateQueries({ queryKey: ['alerts'] });
+    },
+  });
 
   const handleRunCheck = async () => {
     setChecking(true);
     setActionError('');
     try {
-      const updated = await triggerEndpointCheck(id);
-      setDetail(updated);
-      const allAlerts = await fetchAlerts();
-      setAlerts(
-        Array.isArray(allAlerts)
-          ? allAlerts.filter((a) => String(a.endpointId) === String(id) && a.status === 'UNRESOLVED')
-          : []
-      );
+      await runCheckMutation.mutateAsync();
     } catch (err) {
       setActionError(err.message || 'Failed to trigger manual check.');
     } finally {
@@ -70,9 +74,7 @@ export default function EndpointDetailPage() {
     setAccepting(true);
     setActionError('');
     try {
-      const updated = await acceptEndpointBaseline(id);
-      setDetail(updated);
-      setAlerts([]);
+      await acceptMutation.mutateAsync();
     } catch (err) {
       setActionError(err.message || 'Failed to accept new baseline.');
     } finally {
@@ -80,7 +82,7 @@ export default function EndpointDetailPage() {
     }
   };
 
-  if (loading) {
+  if (isLoading) {
     return (
       <div className="min-h-screen w-full mist-mesh dark:bg-[#090D16] text-slate-900 dark:text-slate-100 p-8 text-center text-sm text-slate-500">
         Loading endpoint details...
@@ -96,7 +98,10 @@ export default function EndpointDetailPage() {
         </div>
         <div className="flex gap-3">
           <button
-            onClick={loadDetail}
+            onClick={() => {
+              detailQuery.refetch();
+              alertsQuery.refetch();
+            }}
             className="px-4 py-2 rounded-lg text-sm font-medium bg-indigo-600 text-white hover:bg-indigo-700 transition"
           >
             Retry
@@ -110,7 +115,7 @@ export default function EndpointDetailPage() {
   }
 
   const isHealthy = detail.status === 'HEALTHY';
-  const driftItems = alerts.flatMap((a) =>
+  const driftItems = endpointAlerts.flatMap((a) =>
     (a.breakingChangeSummary || '')
       .split('; ')
       .map((s) => s.trim())

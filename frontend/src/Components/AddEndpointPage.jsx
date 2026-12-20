@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { createEndpoint } from '../api';
 
 const INTERVAL_SECONDS = {
@@ -20,6 +21,17 @@ export default function AddEndpointPage() {
   const [alertEmail, setAlertEmail] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [formErrors, setFormErrors] = useState({});
+
+  const queryClient = useQueryClient();
+
+  const createMutation = useMutation({
+    mutationFn: createEndpoint,
+    onSuccess: (created) => {
+      queryClient.invalidateQueries({ queryKey: ['endpoints'] });
+      navigate(created?.endpointId ? `/endpoints/${created.endpointId}` : '/');
+    },
+  });
 
   const addHeader = () => {
     setHeaders([...headers, { key: '', value: '' }]);
@@ -34,6 +46,14 @@ export default function AddEndpointPage() {
     setError('');
     setSubmitting(true);
 
+    const nextErrors = {};
+    const trimmedUrl = url.trim();
+    if (!trimmedUrl) {
+      nextErrors.url = 'Please enter a valid http:// or https:// URL';
+    } else if (!trimmedUrl.startsWith('http://') && !trimmedUrl.startsWith('https://')) {
+      nextErrors.url = 'Please enter a valid http:// or https:// URL';
+    }
+
     const headerMap = {};
     for (const h of headers) {
       const k = h.key.trim();
@@ -41,19 +61,48 @@ export default function AddEndpointPage() {
         headerMap[k] = h.value;
       }
     }
+    const computedHeadersJson = Object.keys(headerMap).length > 0 ? JSON.stringify(headerMap) : null;
+    if (computedHeadersJson) {
+      try {
+        JSON.parse(computedHeadersJson);
+      } catch {
+        nextErrors.headersJson = 'Headers must be valid JSON';
+      }
+    }
+
+    const trimmedBody = body.trim();
+    if (trimmedBody) {
+      try {
+        JSON.parse(trimmedBody);
+      } catch {
+        nextErrors.requestBody = 'Request body must be valid JSON';
+      }
+    }
+
+    const trimmedAlertEmail = alertEmail.trim();
+    if (!trimmedAlertEmail) {
+      nextErrors.alertEmail = 'Alert email is required';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedAlertEmail)) {
+      nextErrors.alertEmail = 'Please enter a valid email address';
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setFormErrors(nextErrors);
+      setSubmitting(false);
+      return;
+    }
 
     const payload = {
-      url: url.trim(),
+      url: trimmedUrl,
       httpMethod: method,
-      headersJson: Object.keys(headerMap).length > 0 ? JSON.stringify(headerMap) : null,
-      requestBody: body.trim() ? body : null,
+      headersJson: computedHeadersJson,
+      requestBody: trimmedBody ? trimmedBody : null,
       pollingIntervalSeconds: INTERVAL_SECONDS[interval] ?? 30,
       alertEmail: alertEmail.trim(),
     };
 
     try {
-      const created = await createEndpoint(payload);
-      navigate(created?.endpointId ? `/endpoints/${created.endpointId}` : '/');
+      await createMutation.mutateAsync(payload);
     } catch (err) {
       setError(err.message || 'Failed to register endpoint.');
     } finally {
@@ -79,7 +128,7 @@ export default function AddEndpointPage() {
                 {error}
               </div>
             )}
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form onSubmit={handleSubmit} className="space-y-6" noValidate>
               <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
                 <div className="md:col-span-3">
                   <label className="block text-xs font-medium tracking-wider text-slate-600 mb-1 dark:text-slate-400 uppercase">HTTP Method</label>
@@ -101,10 +150,22 @@ export default function AddEndpointPage() {
                   <input
                     type="text"
                     value={url}
-                    onChange={(e) => setUrl(e.target.value)}
+                    onChange={(e) => {
+                      setUrl(e.target.value);
+                      if (formErrors.url) {
+                        setFormErrors((prev) => ({ ...prev, url: null }));
+                      }
+                    }}
                     placeholder="https://api.example.com/v1/users"
+                    aria-describedby="url-error"
+                    aria-invalid={Boolean(formErrors.url)}
                     className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-transparent transition dark:border-white/10 dark:bg-[#0F172A] dark:text-slate-100 dark:placeholder-slate-500 dark:focus:ring-indigo-500/30"
                   />
+                  {formErrors.url && (
+                    <p id="url-error" className="text-xs text-red-600 dark:text-red-400 mt-1" role="alert">
+                      {formErrors.url}
+                    </p>
+                  )}
                 </div>
               </div>
               <div>
@@ -128,8 +189,13 @@ export default function AddEndpointPage() {
                           const next = [...headers];
                           next[i].key = e.target.value;
                           setHeaders(next);
+                          if (formErrors.headersJson) {
+                            setFormErrors((prev) => ({ ...prev, headersJson: null }));
+                          }
                         }}
                         placeholder="Key"
+                        aria-describedby="headersJson-error"
+                        aria-invalid={Boolean(formErrors.headersJson)}
                         className="flex-1 px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-transparent transition dark:border-white/10 dark:bg-[#0F172A] dark:text-slate-100 dark:placeholder-slate-500 dark:focus:ring-indigo-500/30"
                       />
                       <input
@@ -139,8 +205,13 @@ export default function AddEndpointPage() {
                           const next = [...headers];
                           next[i].value = e.target.value;
                           setHeaders(next);
+                          if (formErrors.headersJson) {
+                            setFormErrors((prev) => ({ ...prev, headersJson: null }));
+                          }
                         }}
                         placeholder="Value"
+                        aria-describedby="headersJson-error"
+                        aria-invalid={Boolean(formErrors.headersJson)}
                         className="flex-1 px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-transparent transition dark:border-white/10 dark:bg-[#0F172A] dark:text-slate-100 dark:placeholder-slate-500 dark:focus:ring-indigo-500/30"
                       />
                       <button
@@ -159,11 +230,23 @@ export default function AddEndpointPage() {
                 <label className="block text-xs font-medium tracking-wider text-slate-600 mb-1 dark:text-slate-400 uppercase">Request Body (Optional)</label>
                 <textarea
                   value={body}
-                  onChange={(e) => setBody(e.target.value)}
+                  onChange={(e) => {
+                    setBody(e.target.value);
+                    if (formErrors.requestBody) {
+                      setFormErrors((prev) => ({ ...prev, requestBody: null }));
+                    }
+                  }}
                   placeholder='{"key": "value"}'
+                  aria-describedby="requestBody-error"
+                  aria-invalid={Boolean(formErrors.requestBody)}
                   rows={4}
                   className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-transparent transition dark:border-white/10 dark:bg-[#0F172A] dark:text-slate-100 dark:placeholder-slate-500 dark:focus:ring-indigo-500/30"
                 />
+                {formErrors.requestBody && (
+                  <p id="requestBody-error" className="text-xs text-red-600 dark:text-red-400 mt-1" role="alert">
+                    {formErrors.requestBody}
+                  </p>
+                )}
                 <p className="text-xs text-slate-500 mt-1">For POST/PUT requests</p>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -186,10 +269,22 @@ export default function AddEndpointPage() {
                   <input
                     type="email"
                     value={alertEmail}
-                    onChange={(e) => setAlertEmail(e.target.value)}
+                    onChange={(e) => {
+                      setAlertEmail(e.target.value);
+                      if (formErrors.alertEmail) {
+                        setFormErrors((prev) => ({ ...prev, alertEmail: null }));
+                      }
+                    }}
                     placeholder="dev@company.com"
+                    aria-describedby="alertEmail-error"
+                    aria-invalid={Boolean(formErrors.alertEmail)}
                     className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-transparent transition dark:border-white/10 dark:bg-[#0F172A] dark:text-slate-100 dark:placeholder-slate-500 dark:focus:ring-indigo-500/30"
                   />
+                  {formErrors.alertEmail && (
+                    <p id="alertEmail-error" className="text-xs text-red-600 dark:text-red-400 mt-1" role="alert">
+                      {formErrors.alertEmail}
+                    </p>
+                  )}
                 </div>
               </div>
               <div className="flex justify-end gap-3 pt-4 border-t border-slate-200 dark:border-white/10">

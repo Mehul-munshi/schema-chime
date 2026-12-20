@@ -27,10 +27,17 @@ async function request(path, options = {}) {
       const contentType = response.headers.get('content-type') || '';
       if (contentType.includes('application/json')) {
         const data = await response.json();
-        if (data?.message) {
+        if (data?.error) {
+          message = data.error;
+        } else if (data?.message) {
           message = data.message;
         } else if (Array.isArray(data?.errors) && data.errors.length > 0) {
           message = data.errors.map((e) => e.defaultMessage || e.message).join(', ');
+        } else if (data && typeof data === 'object' && !Array.isArray(data)) {
+          const entries = Object.entries(data)
+            .filter(([, v]) => typeof v === 'string' && v)
+            .map(([k, v]) => `${k}: ${v}`);
+          if (entries.length > 0) message = entries.join('; ');
         }
       } else {
         const text = await response.text();
@@ -90,6 +97,13 @@ export function fetchAlerts() {
 export function resolveAlert(id) {
   return request(`/api/alerts/${id}/resolve`, {
     method: 'PUT',
+  });
+}
+
+export function runGuestCheck(payload) {
+  return request('/api/public/check', {
+    method: 'POST',
+    body: JSON.stringify(payload),
   });
 }
 
