@@ -138,6 +138,7 @@ public class EndpointMonitoringService {
                     if (!driftAlertRepository.existsByEndpointIdAndStatus(endpoint.getId(), "UNRESOLVED")) {
                         DriftAlert alert = new DriftAlert();
                         alert.setEndpoint(endpoint);
+                        alert.setUser(endpoint.getUser());
                         alert.setDetectedAt(now);
                         alert.setBreakingChangeSummary(String.join("; ", drift));
                         alert.setEmailSentTo(endpoint.getAlertEmail());
