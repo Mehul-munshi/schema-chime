@@ -1,5 +1,8 @@
 package com.example.schemachime.service;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -16,6 +19,8 @@ import org.springframework.http.client.SimpleClientHttpRequestFactory;
 
 @Service
 public class EmailAlertService {
+
+    private static final Logger log = LoggerFactory.getLogger(EmailAlertService.class);
 
     @Value("${resend.api-key:}")
     private String resendApiKey;
@@ -40,11 +45,11 @@ public class EmailAlertService {
 
     public boolean sendDriftAlert(String toEmail, MonitoredEndpoint endpoint, DriftAlert alert) {
         if (resendApiKey == null || resendApiKey.isBlank()) {
-            System.err.println("[EmailAlertService] RESEND_API_KEY not set — skipping email.");
+            log.warn("[EmailAlertService] RESEND_API_KEY not set — skipping email.");
             return false;
         }
         if (toEmail == null || toEmail.isBlank()) {
-            System.err.println("[EmailAlertService] No recipient email — skipping email for endpoint " + endpoint.getId());
+            log.warn("[EmailAlertService] No recipient email — skipping email for endpoint {}", endpoint.getId());
             return false;
         }
         try {
@@ -56,13 +61,13 @@ public class EmailAlertService {
             headers.setBearerAuth(resendApiKey);
             ResponseEntity<String> resp = restClient.post().uri("/emails").body(new HttpEntity<>(body, headers)).retrieve().toEntity(String.class);
             if (resp.getStatusCode().is2xxSuccessful()) {
-                System.out.println("[EmailAlertService] Drift alert email sent.");
+                log.info("[EmailAlertService] Drift alert email sent.");
                 return true;
             }
-            System.err.println("[EmailAlertService] Resend API returned status " + resp.getStatusCode());
+            log.warn("[EmailAlertService] Resend API returned status {}", resp.getStatusCode());
             return false;
         } catch (Exception e) {
-            System.err.println("[EmailAlertService] Failed to send drift alert email.");
+            log.warn("[EmailAlertService] Failed to send drift alert email.", e);
             return false;
         }
     }

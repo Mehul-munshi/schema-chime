@@ -21,7 +21,8 @@ import org.hibernate.annotations.OnDeleteAction;
         name = "drift_alerts",
         indexes = {
                 @Index(name = "idx_drift_alerts_endpoint_detected_at", columnList = "endpoint_id, detected_at"),
-                @Index(name = "idx_drift_alerts_detected_at", columnList = "detected_at")
+                @Index(name = "idx_drift_alerts_detected_at", columnList = "detected_at"),
+                @Index(name = "idx_drift_alerts_user_id", columnList = "user_id")
         }
 )
 public class DriftAlert {

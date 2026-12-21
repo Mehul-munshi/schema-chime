@@ -1,19 +1,40 @@
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080').replace(/\/$/, '');
 
+const REQUEST_TIMEOUT_MS = 30_000;
+
 function getAuthHeaders() {
   const token = localStorage.getItem('token');
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
-async function request(path, options = {}) {
+async function responseBody(response) {
+  const contentType = response.headers.get('content-type') || '';
+  if (contentType.includes('application/json')) {
+    return await response.json();
+  }
+  const text = await response.text();
+  return text ? text : null;
+}
+
+async function request(path, options = {}, signal) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
+  const combinedSignal = signal
+    ? AbortSignal.any([signal, controller.signal])
+    : controller.signal;
+
   const response = await fetch(`${API_BASE}${path}`, {
     headers: {
       'Content-Type': 'application/json',
       ...getAuthHeaders(),
       ...(options.headers || {}),
     },
+    signal: combinedSignal,
     ...options,
   });
+
+  clearTimeout(timeoutId);
 
   if (response.status === 401) {
     localStorage.removeItem('token');
@@ -24,24 +45,20 @@ async function request(path, options = {}) {
   if (!response.ok) {
     let message = `Request failed (${response.status} ${response.statusText})`;
     try {
-      const contentType = response.headers.get('content-type') || '';
-      if (contentType.includes('application/json')) {
-        const data = await response.json();
-        if (data?.error) {
-          message = data.error;
-        } else if (data?.message) {
-          message = data.message;
-        } else if (Array.isArray(data?.errors) && data.errors.length > 0) {
-          message = data.errors.map((e) => e.defaultMessage || e.message).join(', ');
-        } else if (data && typeof data === 'object' && !Array.isArray(data)) {
-          const entries = Object.entries(data)
-            .filter(([, v]) => typeof v === 'string' && v)
-            .map(([k, v]) => `${k}: ${v}`);
-          if (entries.length > 0) message = entries.join('; ');
-        }
-      } else {
-        const text = await response.text();
-        if (text) message = text;
+      const data = await responseBody(response);
+      if (data?.error) {
+        message = data.error;
+      } else if (data?.message) {
+        message = data.message;
+      } else if (Array.isArray(data?.errors) && data.errors.length > 0) {
+        message = data.errors.map((e) => e.defaultMessage || e.message).join(', ');
+      } else if (data && typeof data === 'object' && !Array.isArray(data)) {
+        const entries = Object.entries(data)
+          .filter(([, v]) => typeof v === 'string' && v)
+          .map(([k, v]) => `${k}: ${v}`);
+        if (entries.length > 0) message = entries.join('; ');
+      } else if (typeof data === 'string' && data) {
+        message = data;
       }
     } catch {
       // keep default message
@@ -53,12 +70,12 @@ async function request(path, options = {}) {
     return null;
   }
 
-  const text = await response.text();
-  return text ? JSON.parse(text) : null;
+  const data = await responseBody(response);
+  return data;
 }
 
-export function fetchEndpoints() {
-  return request('/api/endpoints');
+export function fetchEndpoints(signal) {
+  return request('/api/endpoints', {}, signal);
 }
 
 export function createEndpoint(payload) {
@@ -68,8 +85,8 @@ export function createEndpoint(payload) {
   });
 }
 
-export function fetchEndpointDetail(id) {
-  return request(`/api/endpoints/${id}`);
+export function fetchEndpointDetail(id, signal) {
+  return request(`/api/endpoints/${id}`, {}, signal);
 }
 
 export function triggerEndpointCheck(id) {
@@ -90,8 +107,8 @@ export function deleteEndpoint(id) {
   });
 }
 
-export function fetchAlerts() {
-  return request('/api/alerts');
+export function fetchAlerts(signal) {
+  return request('/api/alerts', {}, signal);
 }
 
 export function resolveAlert(id) {
@@ -114,10 +131,10 @@ export async function login(email, password) {
     body: JSON.stringify({ email, password }),
   });
   if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.message || 'Login failed');
+    const errorData = await responseBody(response);
+    throw new Error(errorData?.message || 'Login failed');
   }
-  return response.json();
+  return responseBody(response);
 }
 
 export async function register(fullName, email, password) {
@@ -127,8 +144,8 @@ export async function register(fullName, email, password) {
     body: JSON.stringify({ fullName, email, password }),
   });
   if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.message || 'Registration failed');
+    const errorData = await responseBody(response);
+    throw new Error(errorData?.message || 'Registration failed');
   }
-  return response.json();
+  return responseBody(response);
 }

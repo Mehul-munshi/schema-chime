@@ -42,6 +42,7 @@ public class GuestRateLimiter {
 
     public int checksRemaining(String ip) {
         Instant now = Instant.now();
+        maybeEvict(now);
         GuestRateWindow window = windows.get(ip);
         if (window == null) {
             return MAX_CHECKS;

@@ -2,9 +2,11 @@ package com.example.schemachime.repository;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import com.example.schemachime.model.MonitoredEndpoint;
 import com.example.schemachime.model.User;
@@ -16,6 +18,9 @@ public interface MonitoredEndpointRepository extends JpaRepository<MonitoredEndp
         LocalDateTime getLastCheckedAt();
         Integer getPollingIntervalSeconds();
     }
+
+    @Query("SELECT e FROM MonitoredEndpoint e JOIN FETCH e.user WHERE e.id = :id")
+    Optional<MonitoredEndpoint> findByIdFetchUser(@Param("id") Long id);
 
     List<MonitoredEndpoint> findAllByOrderByCreatedAtDesc();
 

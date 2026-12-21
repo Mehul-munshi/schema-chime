@@ -1,7 +1,8 @@
 package com.example.schemachime.controller;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.Map;
-import java.util.Objects;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
@@ -19,7 +20,7 @@ public class CronController {
 
     private final EndpointMonitoringService endpointMonitoringService;
 
-    @Value("${app.cron.secret:dev-secret}")
+    @Value("${app.cron.secret}")
     private String cronSecret;
 
     public CronController(EndpointMonitoringService endpointMonitoringService) {
@@ -33,7 +34,13 @@ public class CronController {
 
     @PostMapping("/cron/poll")
     public ResponseEntity<Void> poll(@RequestHeader(name = "X-Cron-Secret", required = false) String provided) {
-        if (!Objects.equals(cronSecret, provided)) {
+        if (cronSecret == null || cronSecret.isBlank()) {
+            return ResponseEntity.status(500).build();
+        }
+        if (provided == null || provided.isBlank()) {
+            return ResponseEntity.status(401).build();
+        }
+        if (!MessageDigest.isEqual(cronSecret.getBytes(StandardCharsets.UTF_8), provided.getBytes(StandardCharsets.UTF_8))) {
             return ResponseEntity.status(401).build();
         }
         endpointMonitoringService.pollDueEndpoints();

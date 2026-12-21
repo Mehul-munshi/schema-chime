@@ -12,7 +12,7 @@ React · Tailwind CSS · Java · Spring Boot · PostgreSQL · Spring Security (J
 
 - **Schema diffing** — detects JSON schema drift in real time
 - **User-scoped drift alerts** — alerts scoped per user and endpoint
-- **Email notifications** — instant alerts straight to your inbox
+- **Email notifications** — instant alerts straight to your inbox (live delivery uses Resend's sandbox sender `onboarding@resend.dev` until a custom domain is verified)
 - **Rate limiting** — protects against polling abuse
 - **Dark / light mode** — polished high-contrast diff studio
 

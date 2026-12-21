@@ -29,11 +29,11 @@ export default function HomepageDashboard({ searchQuery = '' }) {
 
   const endpointsQuery = useQuery({
     queryKey: ['endpoints'],
-    queryFn: fetchEndpoints,
+    queryFn: ({ signal }) => fetchEndpoints(signal),
   });
   const alertsQuery = useQuery({
     queryKey: ['alerts'],
-    queryFn: fetchAlerts,
+    queryFn: ({ signal }) => fetchAlerts(signal),
   });
 
   const endpoints = Array.isArray(endpointsQuery.data) ? endpointsQuery.data : [];

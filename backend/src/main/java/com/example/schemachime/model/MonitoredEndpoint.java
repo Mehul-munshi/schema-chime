@@ -7,6 +7,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
@@ -17,7 +18,13 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 @Entity
-@Table(name = "monitored_endpoints")
+@Table(
+        name = "monitored_endpoints",
+        indexes = {
+                @Index(name = "idx_monitored_endpoints_user_id", columnList = "user_id"),
+                @Index(name = "idx_monitored_endpoints_last_checked_at", columnList = "last_checked_at")
+        }
+)
 public class MonitoredEndpoint {
 
     @Id

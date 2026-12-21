@@ -16,12 +16,12 @@ export default function EndpointDetailPage() {
 
   const detailQuery = useQuery({
     queryKey: ['endpoint', id],
-    queryFn: () => fetchEndpointDetail(id),
+    queryFn: ({ signal }) => fetchEndpointDetail(id, signal),
     enabled: !!id,
   });
   const alertsQuery = useQuery({
     queryKey: ['alerts'],
-    queryFn: fetchAlerts,
+    queryFn: ({ signal }) => fetchAlerts(signal),
   });
 
   const detail = detailQuery.data;

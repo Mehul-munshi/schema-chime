@@ -82,7 +82,6 @@ public class AuthController {
             authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(requestBody.email(), requestBody.password()));
         } catch (Exception e) {
-            rateLimiter.recordFailure("login:" + clientIp);
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid credentials");
         }
 
@@ -90,6 +89,9 @@ public class AuthController {
         String token = jwtService.generateToken(userDetails.getUsername());
 
         User user = userRepository.findByEmail(requestBody.email());
+        if (user == null) {
+            throw new IllegalArgumentException("Authentication failed");
+        }
         return ResponseEntity.ok(new AuthResponse(token, user.getId(), user.getEmail(), user.getFullName()));
     }
 
