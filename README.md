@@ -1,2 +1,34 @@
-# schema-chime
-Schema Chime intercepts silent JSON schema drift before breaking payloads reach production. Engineered with a relentless Java 21 polling engine and a polished, high-contrast React diff studio, it catches upstream contract mutations on schedule and fires instant, pin-point alerts straight to your inbox.
+# Schema Chime
+
+Schema Chime is a full-stack API schema and JSON payload change monitoring platform with automated drift alerts. It intercepts silent contract mutations before breaking payloads reach production and notifies you instantly.
+
+**Live Demo:** https://schema-chime.vercel.app
+
+## Tech Stack
+
+React · Tailwind CSS · Java · Spring Boot · PostgreSQL · Spring Security (JWT) · Docker
+
+## Key Features
+
+- **Schema diffing** — detects JSON schema drift in real time
+- **User-scoped drift alerts** — alerts scoped per user and endpoint
+- **Email notifications** — instant alerts straight to your inbox
+- **Rate limiting** — protects against polling abuse
+- **Dark / light mode** — polished high-contrast diff studio
+
+## Local Setup
+
+### Backend (`backend/`)
+
+```bash
+cd backend
+./mvnw spring-boot:run
+```
+
+### Frontend (`frontend/`)
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
